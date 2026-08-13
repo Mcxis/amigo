@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Amigo - Login</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #f4f8f5;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 430px;
+            background: white;
+            padding: 30px;
+            border-radius: 18px;
+            box-shadow: 0 10px 35px rgba(0,0,0,0.08);
+        }
+
+        .logo {
+            text-align: center;
+            color: #08a63c;
+            font-size: 30px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #718078;
+            margin-bottom: 28px;
+        }
+
+        h2 {
+            margin-bottom: 20px;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            margin-bottom: 14px;
+            border: 1px solid #dfe9e2;
+            border-radius: 10px;
+            font-size: 15px;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            background: #08a63c;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        .switch {
+            text-align: center;
+            margin-top: 20px;
+            color: #666;
+        }
+
+        .switch span {
+            color: #067f2e;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .message {
+            margin-top: 15px;
+            text-align: center;
+            color: #d33;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="logo">Amigo</div>
+
+    <div class="subtitle">
+        Simple and convenient lending
+    </div>
+
+    <!-- LOGIN -->
+
+    <div id="loginBox">
+
+        <h2>Welcome back</h2>
+
+        <input
+            type="text"
+            id="loginIdentifier"
+            placeholder="Phone number or email"
+        >
+
+        <input
+            type="password"
+            id="loginPassword"
+            placeholder="Password"
+        >
+
+        <button onclick="login()">
+            Login
+        </button>
+
+        <div class="switch">
+            Don't have an account?
+            <span onclick="showRegister()">Sign up</span>
+        </div>
+
+    </div>
+
+
+    <!-- REGISTER -->
+
+    <div id="registerBox" class="hidden">
+
+        <h2>Create account</h2>
+
+        <input
+            type="text"
+            id="registerName"
+            placeholder="Full name"
+        >
+
+        <input
+            type="email"
+            id="registerEmail"
+            placeholder="Email address"
+        >
+
+        <input
+            type="text"
+            id="registerPhone"
+            placeholder="Phone number"
+        >
+
+        <input
+            type="password"
+            id="registerPassword"
+            placeholder="Password (minimum 8 characters)"
+        >
+
+        <button onclick="register()">
+            Create account
+        </button>
+
+        <div class="switch">
+            Already have an account?
+            <span onclick="showLogin()">Login</span>
+        </div>
+
+    </div>
+
+
+    <div id="authMessage" class="message"></div>
+
+</div>
+
+
+<script src="app.js"></script>
+
+</body>
+</html>

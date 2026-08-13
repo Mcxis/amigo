@@ -1,0 +1,2609 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+>
+
+<title>Amigo - Loans</title>
+
+<style>
+
+* {
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    margin: 0;
+    background: #f4f8f5;
+    color: #102217;
+    padding-bottom: 90px;
+}
+
+.header {
+    background: white;
+    padding: 22px;
+    border-bottom: 1px solid #e5ebe6;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.header h2 {
+    margin: 0;
+}
+
+.content {
+    max-width: 700px;
+    margin: auto;
+    padding: 22px;
+}
+
+.card {
+    background: white;
+    padding: 22px;
+    border-radius: 16px;
+    margin-bottom: 18px;
+    border: 1px solid #e5ebe6;
+    box-shadow: 0 5px 20px rgba(0,0,0,.05);
+}
+
+.loan-option {
+    border: 1px solid #dfe9e2;
+    padding: 18px;
+    border-radius: 12px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.loan-option:hover {
+    border-color: #08a63c;
+    transform: translateY(-1px);
+}
+
+.loan-option h3 {
+    margin: 0 0 7px;
+}
+
+.loan-option p {
+    margin: 0;
+    color: #718078;
+}
+
+label {
+    display: block;
+    margin: 15px 0 7px;
+    font-weight: bold;
+}
+
+input,
+select,
+textarea {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #dfe9e2;
+    border-radius: 10px;
+    font-size: 15px;
+    background: white;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    outline: none;
+    border-color: #08a63c;
+}
+
+button {
+    width: 100%;
+    border: none;
+    padding: 14px;
+    border-radius: 10px;
+    background: #08a63c;
+    color: white;
+    font-size: 16px;
+    margin-top: 20px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #078d34;
+}
+
+button.secondary {
+    background: #edf5ef;
+    color: #08752e;
+}
+
+button.secondary:hover {
+    background: #e0eee3;
+}
+
+button.danger {
+    background: #b42318;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.step {
+    display: none;
+}
+
+.step.active {
+    display: block;
+}
+
+.progress {
+    display: flex;
+    gap: 5px;
+    margin-bottom: 20px;
+}
+
+.progress-item {
+    height: 5px;
+    flex: 1;
+    border-radius: 10px;
+    background: #dfe9e2;
+}
+
+.progress-item.active {
+    background: #08a63c;
+}
+
+.step-title {
+    margin-top: 0;
+    margin-bottom: 5px;
+}
+
+.step-subtitle {
+    color: #718078;
+    margin-top: 0;
+    line-height: 1.5;
+}
+
+.button-row {
+    display: flex;
+    gap: 10px;
+}
+
+.button-row button {
+    flex: 1;
+}
+
+.message {
+    margin-top: 15px;
+    text-align: center;
+    line-height: 1.5;
+}
+
+.success {
+    color: #067f2e;
+}
+
+.error {
+    color: #b42318;
+}
+
+.info-box {
+    background: #eaf8ee;
+    padding: 18px;
+    border-radius: 12px;
+    margin-top: 18px;
+}
+
+.warning-box {
+    background: #fff7df;
+    padding: 18px;
+    border-radius: 12px;
+    margin-top: 18px;
+}
+
+.summary-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 12px 0;
+    border-bottom: 1px solid #edf1ee;
+}
+
+.summary-row:last-child {
+    border-bottom: none;
+}
+
+.summary-label {
+    color: #718078;
+}
+
+.summary-value {
+    font-weight: bold;
+    text-align: right;
+}
+
+.amount-large {
+    font-size: 28px;
+    font-weight: bold;
+    color: #067f2e;
+    margin: 10px 0;
+}
+
+.nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: white;
+    display: flex;
+    justify-content: space-around;
+    padding: 13px 5px;
+    border-top: 1px solid #dfe9e2;
+    z-index: 100;
+}
+
+.nav a {
+    text-decoration: none;
+    color: #718078;
+    text-align: center;
+    font-size: 13px;
+}
+
+.nav a.active {
+    color: #067f2e;
+    font-weight: bold;
+}
+
+.icon {
+    font-size: 20px;
+    display: block;
+    margin-bottom: 3px;
+}
+
+.small-text {
+    font-size: 13px;
+    color: #718078;
+    line-height: 1.5;
+}
+
+.loader {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border: 2px solid rgba(255,255,255,.4);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin .7s linear infinite;
+    vertical-align: middle;
+    margin-right: 7px;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+</style>
+
+</head>
+
+
+<body data-protected="true">
+
+
+<div class="header">
+
+    <h2>Loans</h2>
+
+</div>
+
+
+<div class="content">
+
+
+    <!-- PROGRESS -->
+
+    <div class="progress">
+
+        <div class="progress-item active" id="progress1"></div>
+        <div class="progress-item" id="progress2"></div>
+        <div class="progress-item" id="progress3"></div>
+        <div class="progress-item" id="progress4"></div>
+        <div class="progress-item" id="progress5"></div>
+        <div class="progress-item" id="progress6"></div>
+
+    </div>
+
+
+    <!-- =================================================
+         STEP 1 - LOAN TYPE
+    ================================================== -->
+
+    <div
+        class="card step active"
+        id="step1"
+    >
+
+        <h3 class="step-title">
+            Choose your loan
+        </h3>
+
+        <p class="step-subtitle">
+            Select the type of loan you would like to apply for.
+        </p>
+
+
+        <div
+            class="loan-option"
+            onclick="selectLoan('Personal Loan')"
+        >
+
+            <h3>Personal Loan</h3>
+
+            <p>
+                For personal financial needs.
+            </p>
+
+        </div>
+
+
+        <div
+            class="loan-option"
+            onclick="selectLoan('Business Loan')"
+        >
+
+            <h3>Business Loan</h3>
+
+            <p>
+                For business-related needs.
+            </p>
+
+        </div>
+
+
+        <div
+            class="message"
+            id="typeMessage"
+        ></div>
+
+    </div>
+
+
+    <!-- =================================================
+         STEP 2 - PERSONAL INFORMATION
+    ================================================== -->
+
+    <div
+        class="card step"
+        id="step2"
+    >
+
+        <h3 class="step-title">
+            Personal information
+        </h3>
+
+        <p class="step-subtitle">
+            Tell us about yourself.
+        </p>
+
+
+        <label>Full Name</label>
+
+        <input
+            id="fullName"
+            type="text"
+            placeholder="Your full name"
+        >
+
+
+        <label>Date of Birth</label>
+
+        <input
+            id="dob"
+            type="date"
+        >
+
+
+        <label>Phone Number</label>
+
+        <input
+            id="phone"
+            type="text"
+            placeholder="Phone number"
+        >
+
+
+        <div
+            class="message"
+            id="personalMessage"
+        ></div>
+
+
+        <div class="button-row">
+
+            <button
+                class="secondary"
+                onclick="goToStep(1)"
+            >
+                Back
+            </button>
+
+            <button
+                onclick="validatePersonal()"
+            >
+                Continue
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <!-- =================================================
+         STEP 3 - FINANCIAL INFORMATION
+    ================================================== -->
+
+    <div
+        class="card step"
+        id="step3"
+    >
+
+        <h3 class="step-title">
+            Financial information
+        </h3>
+
+        <p class="step-subtitle">
+            Enter the amount you are requesting and your
+            current financial information.
+        </p>
+
+
+        <label>Loan Amount</label>
+
+        <input
+            id="amount"
+            type="number"
+            min="1"
+            placeholder="Amount requested"
+        >
+
+
+        <label>Monthly Income</label>
+
+        <input
+            id="income"
+            type="number"
+            min="0"
+            placeholder="Monthly income"
+        >
+
+
+        <label>Marital Status</label>
+
+        <select id="maritalStatus">
+
+            <option value="">
+                Select
+            </option>
+
+            <option value="Single">
+                Single
+            </option>
+
+            <option value="Married">
+                Married
+            </option>
+
+        </select>
+
+
+        <label>Children</label>
+
+        <select id="children">
+
+            <option value="">
+                Select
+            </option>
+
+            <option value="None">
+                None
+            </option>
+
+            <option value="1">
+                1
+            </option>
+
+            <option value="2">
+                2
+            </option>
+
+            <option value="3+">
+                3+
+            </option>
+
+        </select>
+
+
+        <label>Purpose</label>
+
+        <textarea
+            id="purpose"
+            rows="4"
+            placeholder="What will the loan be used for?"
+        ></textarea>
+
+
+        <div
+            class="message"
+            id="financialMessage"
+        ></div>
+
+
+        <div class="button-row">
+
+            <button
+                class="secondary"
+                onclick="goToStep(2)"
+            >
+                Back
+            </button>
+
+            <button
+                onclick="validateFinancial()"
+            >
+                Continue
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <!-- =================================================
+         STEP 4 - IDENTITY INFORMATION
+    ================================================== -->
+
+    <div
+        class="card step"
+        id="step4"
+    >
+
+        <h3 class="step-title">
+            Identity information
+        </h3>
+
+        <p class="step-subtitle">
+            Provide the identification information required
+            for your application.
+        </p>
+
+
+        <label>BVN</label>
+
+        <input
+            id="bvn"
+            type="text"
+            inputmode="numeric"
+            maxlength="11"
+            placeholder="11-digit BVN"
+        >
+
+
+        <label>NIN</label>
+
+        <input
+            id="nin"
+            type="text"
+            inputmode="numeric"
+            maxlength="11"
+            placeholder="11-digit NIN"
+        >
+
+
+        <div class="warning-box">
+
+            <strong>Important</strong>
+
+            <p class="small-text">
+                Only provide identification information
+                through your legitimate application. Amigo
+                does not display your BVN or NIN after
+                submission.
+            </p>
+
+        </div>
+
+
+        <div
+            class="message"
+            id="identityMessage"
+        ></div>
+
+
+        <div class="button-row">
+
+            <button
+                class="secondary"
+                onclick="goToStep(3)"
+            >
+                Back
+            </button>
+
+            <button
+                onclick="submitApplication()"
+            >
+                Continue
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <!-- =================================================
+         STEP 5 - BANK DETAILS
+    ================================================== -->
+
+    <div
+        class="card step"
+        id="step5"
+    >
+
+        <h3 class="step-title">
+            Bank details
+        </h3>
+
+        <p class="step-subtitle">
+            Enter the bank account details associated
+            with this application.
+        </p>
+
+
+        <label>Bank Name</label>
+
+        <input
+            id="bankName"
+            type="text"
+            placeholder="Bank name"
+        >
+
+
+        <label>Account Number</label>
+
+        <input
+            id="accountNumber"
+            type="text"
+            inputmode="numeric"
+            maxlength="10"
+            placeholder="10-digit account number"
+        >
+
+
+        <label>Account Name</label>
+
+        <input
+            id="accountName"
+            type="text"
+            placeholder="Account holder name"
+        >
+
+
+        <div
+            class="message"
+            id="bankMessage"
+        ></div>
+
+
+        <div class="button-row">
+
+            <button
+                class="secondary"
+                onclick="goToStep(4)"
+            >
+                Back
+            </button>
+
+            <button
+                id="bankButton"
+                onclick="saveBankDetails()"
+            >
+                Continue
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <!-- =================================================
+         STEP 6 - REVIEW
+    ================================================== -->
+
+    <div
+        class="card step"
+        id="step6"
+    >
+
+        <h3 class="step-title">
+            Review your application
+        </h3>
+
+        <p class="step-subtitle">
+            Check your information before continuing.
+        </p>
+
+
+        <div class="summary-row">
+
+            <span class="summary-label">
+                Loan type
+            </span>
+
+            <span
+                class="summary-value"
+                id="reviewLoanType"
+            ></span>
+
+        </div>
+
+
+        <div class="summary-row">
+
+            <span class="summary-label">
+                Full name
+            </span>
+
+            <span
+                class="summary-value"
+                id="reviewFullName"
+            ></span>
+
+        </div>
+
+
+        <div class="summary-row">
+
+            <span class="summary-label">
+                Phone
+            </span>
+
+            <span
+                class="summary-value"
+                id="reviewPhone"
+            ></span>
+
+        </div>
+
+
+        <div class="summary-row">
+
+            <span class="summary-label">
+                Requested amount
+            </span>
+
+            <span
+                class="summary-value"
+                id="reviewAmount"
+            ></span>
+
+        </div>
+
+
+        <div class="summary-row">
+
+            <span class="summary-label">
+                Monthly income
+            </span>
+
+            <span
+                class="summary-value"
+                id="reviewIncome"
+            ></span>
+
+        </div>
+
+
+        <div class="summary-row">
+
+            <span class="summary-label">
+                Bank
+            </span>
+
+            <span
+                class="summary-value"
+                id="reviewBank"
+            ></span>
+
+        </div>
+
+
+        <div class="summary-row">
+
+            <span class="summary-label">
+                Account
+            </span>
+
+            <span
+                class="summary-value"
+                id="reviewAccount"
+            ></span>
+
+        </div>
+
+
+        <div
+            class="info-box"
+            id="approvalBox"
+        >
+
+            <strong>
+                Preliminary assessment
+            </strong>
+
+            <div
+                class="amount-large"
+                id="preapprovedAmount"
+            >
+                —
+            </div>
+
+            <p class="small-text">
+                This is a preliminary amount only.
+                Further verification and approval may
+                be required before any disbursement.
+            </p>
+
+        </div>
+
+
+        <div
+            class="message"
+            id="reviewMessage"
+        ></div>
+
+
+        <button
+            onclick="startPayment()"
+            id="paymentButton"
+        >
+            Continue to verification
+        </button>
+
+
+        <button
+            class="secondary"
+            onclick="goToStep(5)"
+        >
+            Back
+        </button>
+
+    </div>
+
+
+    <!-- =================================================
+         PAYMENT / VERIFICATION
+    ================================================== -->
+
+    <div
+        class="card step"
+        id="step7"
+    >
+
+        <h3 class="step-title">
+            Verification
+        </h3>
+
+        <p class="step-subtitle">
+            Your application has been created. Complete
+            the available verification step below.
+        </p>
+
+
+        <div class="info-box">
+
+            <strong>
+                Application ID
+            </strong>
+
+            <p id="applicationIdDisplay">
+                —
+            </p>
+
+
+            <strong>
+                Preliminary amount
+            </strong>
+
+            <div
+                class="amount-large"
+                id="finalPreapprovedAmount"
+            >
+                —
+            </div>
+
+        </div>
+
+
+        <div
+            class="card"
+            style="margin-top:20px; box-shadow:none;"
+        >
+
+            <h3>
+                Payment verification
+            </h3>
+
+            <p class="small-text">
+                If your application requires the configured
+                verification payment, use the button below
+                to open the secure payment page.
+            </p>
+
+
+            <button
+                onclick="initializePayment()"
+                id="initializePaymentButton"
+            >
+                Open secure payment
+            </button>
+
+
+            <button
+                class="secondary"
+                onclick="verifyPayment()"
+                id="verifyPaymentButton"
+            >
+                Verify payment
+            </button>
+
+
+            <div
+                class="message"
+                id="paymentMessage"
+            ></div>
+
+        </div>
+
+
+        <div
+            class="info-box hidden"
+            id="finalResult"
+        >
+
+            <h3>
+                Application received
+            </h3>
+
+            <p>
+                Your application has passed the
+                available payment verification stage.
+            </p>
+
+            <p>
+                Status:
+                <strong id="finalStatus">
+                    Under review
+                </strong>
+            </p>
+
+            <button
+                onclick="window.location.href='records.html'"
+            >
+                View Records
+            </button>
+
+        </div>
+
+
+        <button
+            class="secondary"
+            onclick="goToStep(6)"
+        >
+            Back
+        </button>
+
+    </div>
+
+
+    <!-- =================================================
+         GENERAL MESSAGE
+    ================================================== -->
+
+    <div
+        class="message"
+        id="globalMessage"
+    ></div>
+
+</div>
+
+
+<!-- =====================================================
+     NAVIGATION
+====================================================== -->
+
+<div class="nav">
+
+    <a href="home.html">
+
+        <span class="icon">⌂</span>
+        Home
+
+    </a>
+
+
+    <a
+        href="loans.html"
+        class="active"
+    >
+
+        <span class="icon">▣</span>
+        Loans
+
+    </a>
+
+
+    <a href="records.html">
+
+        <span class="icon">↻</span>
+        Records
+
+    </a>
+
+
+    <a href="profile.html">
+
+        <span class="icon">●</span>
+        Profile
+
+    </a>
+
+</div>
+
+
+<script src="app.js"></script>
+
+
+<script>
+
+/* =====================================================
+   LOAN PAGE
+===================================================== */
+
+let selectedLoanType = "";
+
+let currentStep = 1;
+
+let applicationId = null;
+
+let preApprovedAmount = 0;
+
+let paymentReference = null;
+
+
+/* =====================================================
+   HELPERS
+===================================================== */
+
+function getElement(id) {
+
+    return document.getElementById(id);
+
+}
+
+
+function setMessage(id, text, type = "") {
+
+    const element = getElement(id);
+
+    if (!element) return;
+
+    element.textContent = text;
+
+    element.className = "message";
+
+    if (type) {
+
+        element.classList.add(type);
+
+    }
+
+}
+
+
+function money(value) {
+
+    const number = Number(value || 0);
+
+    return "₦" + number.toLocaleString();
+
+}
+
+
+function getAuthToken() {
+
+    try {
+
+        if (
+            typeof getToken === "function"
+        ) {
+
+            return getToken();
+
+        }
+
+    }
+
+    catch (error) {
+
+        console.error(error);
+
+    }
+
+
+    return null;
+
+}
+
+
+function handleUnauthorized() {
+
+    try {
+
+        if (
+            typeof logout === "function"
+        ) {
+
+            logout();
+
+            return;
+
+        }
+
+    }
+
+    catch (error) {
+
+        console.error(error);
+
+    }
+
+
+    window.location.href = "index.html";
+
+}
+
+
+/* =====================================================
+   STEP NAVIGATION
+===================================================== */
+
+function goToStep(step) {
+
+    if (
+        step < 1 ||
+        step > 7
+    ) {
+
+        return;
+
+    }
+
+
+    document
+        .querySelectorAll(".step")
+        .forEach(
+            element => {
+
+                element.classList.remove("active");
+
+            }
+        );
+
+
+    const target =
+        getElement(
+            "step" + step
+        );
+
+
+    if (target) {
+
+        target.classList.add("active");
+
+    }
+
+
+    for (
+        let i = 1;
+        i <= 6;
+        i++
+    ) {
+
+        const progress =
+            getElement(
+                "progress" + i
+            );
+
+
+        if (!progress) continue;
+
+
+        if (
+            i <= Math.min(step, 6)
+        ) {
+
+            progress.classList.add("active");
+
+        }
+
+        else {
+
+            progress.classList.remove("active");
+
+        }
+
+    }
+
+
+    currentStep = step;
+
+
+    window.scrollTo({
+
+        top: 0,
+
+        behavior: "smooth"
+
+    });
+
+}
+
+
+/* =====================================================
+   STEP 1
+===================================================== */
+
+function selectLoan(type) {
+
+    selectedLoanType = type;
+
+    getElement(
+        "selectedLoanTitle"
+    );
+
+
+    goToStep(2);
+
+}
+
+
+/* =====================================================
+   STEP 2
+===================================================== */
+
+function validatePersonal() {
+
+    const fullName =
+        getElement(
+            "fullName"
+        ).value.trim();
+
+
+    const dob =
+        getElement(
+            "dob"
+        ).value;
+
+
+    const phone =
+        getElement(
+            "phone"
+        ).value.trim();
+
+
+    if (
+        !fullName ||
+        !dob ||
+        !phone
+    ) {
+
+        setMessage(
+            "personalMessage",
+            "Please complete all personal information.",
+            "error"
+        );
+
+        return;
+
+    }
+
+
+    goToStep(3);
+
+}
+
+
+/* =====================================================
+   STEP 3
+===================================================== */
+
+function validateFinancial() {
+
+    const amount =
+        Number(
+            getElement(
+                "amount"
+            ).value
+        );
+
+
+    const income =
+        Number(
+            getElement(
+                "income"
+            ).value
+        );
+
+
+    const maritalStatus =
+        getElement(
+            "maritalStatus"
+        ).value;
+
+
+    const children =
+        getElement(
+            "children"
+        ).value;
+
+
+    const purpose =
+        getElement(
+            "purpose"
+        ).value.trim();
+
+
+    if (
+        !Number.isSafeInteger(amount) ||
+        amount <= 0
+    ) {
+
+        setMessage(
+            "financialMessage",
+            "Please enter a valid loan amount.",
+            "error"
+        );
+
+        return;
+
+    }
+
+
+    if (
+        !Number.isSafeInteger(income) ||
+        income < 0
+    ) {
+
+        setMessage(
+            "financialMessage",
+            "Please enter a valid monthly income.",
+            "error"
+        );
+
+        return;
+
+    }
+
+
+    if (
+        !maritalStatus ||
+        !children ||
+        !purpose
+    ) {
+
+        setMessage(
+            "financialMessage",
+            "Please complete all financial information.",
+            "error"
+        );
+
+        return;
+
+    }
+
+
+    goToStep(4);
+
+}
+
+
+/* =====================================================
+   STEP 4
+===================================================== */
+
+async function submitApplication() {
+
+    setMessage(
+        "identityMessage",
+        ""
+    );
+
+
+    const bvn =
+        getElement(
+            "bvn"
+        ).value.trim();
+
+
+    const nin =
+        getElement(
+            "nin"
+        ).value.trim();
+
+
+    /*
+       BVN/NIN are optional in the current backend
+       schema, so we don't block the application if
+       they aren't supplied.
+    */
+
+
+    const token =
+        getAuthToken();
+
+
+    if (!token) {
+
+        handleUnauthorized();
+
+        return;
+
+    }
+
+
+    const button =
+        document.querySelector(
+            "#step4 button:last-child"
+        );
+
+
+    const originalText =
+        button
+            ? button.textContent
+            : "Continue";
+
+
+    if (button) {
+
+        button.disabled = true;
+
+        button.innerHTML =
+            '<span class="loader"></span>Submitting...';
+
+    }
+
+
+    const fullName =
+        getElement(
+            "fullName"
+        ).value.trim();
+
+
+    const dob =
+        getElement(
+            "dob"
+        ).value;
+
+
+    const phone =
+        getElement(
+            "phone"
+        ).value.trim();
+
+
+    const requestedAmount =
+        Number(
+            getElement(
+                "amount"
+            ).value
+        );
+
+
+    const monthlyIncome =
+        Number(
+            getElement(
+                "income"
+            ).value
+        );
+
+
+    const maritalStatus =
+        getElement(
+            "maritalStatus"
+        ).value;
+
+
+    const children =
+        getElement(
+            "children"
+        ).value;
+
+
+    const purpose =
+        getElement(
+            "purpose"
+        ).value.trim();
+
+
+    try {
+
+        const response =
+            await fetch(
+                "/api/loans",
+                {
+
+                    method: "POST",
+
+                    headers: {
+
+                        "Content-Type":
+                            "application/json",
+
+                        "Authorization":
+                            `Bearer ${token}`
+
+                    },
+
+                    body:
+                        JSON.stringify({
+
+                            loanType:
+                                selectedLoanType,
+
+                            fullName,
+
+                            dob,
+
+                            phone,
+
+                            bvn,
+
+                            nin,
+
+                            requestedAmount,
+
+                            monthlyIncome,
+
+                            maritalStatus,
+
+                            children,
+
+                            purpose
+
+                        })
+
+                }
+            );
+
+
+        const data =
+            await response.json();
+
+
+        if (
+            response.status === 401
+        ) {
+
+            handleUnauthorized();
+
+            return;
+
+        }
+
+
+        if (!response.ok) {
+
+            setMessage(
+                "identityMessage",
+                data.error ||
+                "Unable to create application.",
+                "error"
+            );
+
+            return;
+
+        }
+
+
+        applicationId =
+            data.applicationId;
+
+
+        preApprovedAmount =
+            Number(
+                data.preApprovedAmount || 0
+            );
+
+
+        /*
+          Save the application ID locally so that a
+          page refresh doesn't completely lose the
+          current loan flow.
+        */
+
+        try {
+
+            localStorage.setItem(
+                "amigo_current_application_id",
+                String(applicationId)
+            );
+
+        }
+
+        catch (error) {
+
+            console.warn(
+                "Could not save application locally.",
+                error
+            );
+
+        }
+
+
+        getElement(
+            "preapprovedAmount"
+        ).textContent =
+            money(
+                preApprovedAmount
+            );
+
+
+        getElement(
+            "finalPreapprovedAmount"
+        ).textContent =
+            money(
+                preApprovedAmount
+            );
+
+
+        getElement(
+            "applicationIdDisplay"
+        ).textContent =
+            "#" + applicationId;
+
+
+        /*
+           Show bank details next.
+        */
+
+        goToStep(5);
+
+    }
+
+    catch (error) {
+
+        console.error(error);
+
+        setMessage(
+            "identityMessage",
+            "Unable to connect to the server.",
+            "error"
+        );
+
+    }
+
+    finally {
+
+        if (button) {
+
+            button.disabled = false;
+
+            button.textContent =
+                originalText;
+
+        }
+
+    }
+
+}
+
+
+/* =====================================================
+   STEP 5 - BANK
+===================================================== */
+
+async function saveBankDetails() {
+
+    if (!applicationId) {
+
+        setMessage(
+            "bankMessage",
+            "Application not found. Please start again.",
+            "error"
+        );
+
+        goToStep(1);
+
+        return;
+
+    }
+
+
+    const bankName =
+        getElement(
+            "bankName"
+        ).value.trim();
+
+
+    const accountNumber =
+        getElement(
+            "accountNumber"
+        ).value.trim();
+
+
+    const accountName =
+        getElement(
+            "accountName"
+        ).value.trim();
+
+
+    if (
+        !bankName ||
+        !accountNumber ||
+        !accountName
+    ) {
+
+        setMessage(
+            "bankMessage",
+            "Please complete all bank details.",
+            "error"
+        );
+
+        return;
+
+    }
+
+
+    if (
+        !/^\d{10}$/.test(
+            accountNumber
+        )
+    ) {
+
+        setMessage(
+            "bankMessage",
+            "Account number must contain exactly 10 digits.",
+            "error"
+        );
+
+        return;
+
+    }
+
+
+    const token =
+        getAuthToken();
+
+
+    if (!token) {
+
+        handleUnauthorized();
+
+        return;
+
+    }
+
+
+    const button =
+        getElement(
+            "bankButton"
+        );
+
+
+    const originalText =
+        button.textContent;
+
+
+    button.disabled = true;
+
+    button.innerHTML =
+        '<span class="loader"></span>Saving...';
+
+
+    try {
+
+        const response =
+            await fetch(
+                `/api/loans/${applicationId}/bank`,
+                {
+
+                    method: "POST",
+
+                    headers: {
+
+                        "Content-Type":
+                            "application/json",
+
+                        "Authorization":
+                            `Bearer ${token}`
+
+                    },
+
+                    body:
+                        JSON.stringify({
+
+                            bankName,
+
+                            accountNumber,
+
+                            accountName
+
+                        })
+
+                }
+            );
+
+
+        const data =
+            await response.json();
+
+
+        if (
+            response.status === 401
+        ) {
+
+            handleUnauthorized();
+
+            return;
+
+        }
+
+
+        if (!response.ok) {
+
+            setMessage(
+                "bankMessage",
+                data.error ||
+                "Unable to save bank details.",
+                "error"
+            );
+
+            return;
+
+        }
+
+
+        /*
+           Populate review screen.
+        */
+
+        getElement(
+            "reviewLoanType"
+        ).textContent =
+            selectedLoanType;
+
+
+        getElement(
+            "reviewFullName"
+        ).textContent =
+            getElement(
+                "fullName"
+            ).value.trim();
+
+
+        getElement(
+            "reviewPhone"
+        ).textContent =
+            getElement(
+                "phone"
+            ).value.trim();
+
+
+        getElement(
+            "reviewAmount"
+        ).textContent =
+            money(
+                getElement(
+                    "amount"
+                ).value
+            );
+
+
+        getElement(
+            "reviewIncome"
+        ).textContent =
+            money(
+                getElement(
+                    "income"
+                ).value
+            );
+
+
+        getElement(
+            "reviewBank"
+        ).textContent =
+            bankName;
+
+
+        getElement(
+            "reviewAccount"
+        ).textContent =
+            "••••••" +
+            accountNumber.slice(-4);
+
+
+        goToStep(6);
+
+    }
+
+    catch (error) {
+
+        console.error(error);
+
+        setMessage(
+            "bankMessage",
+            "Unable to connect to the server.",
+            "error"
+        );
+
+    }
+
+    finally {
+
+        button.disabled = false;
+
+        button.textContent =
+            originalText;
+
+    }
+
+}
+
+
+/* =====================================================
+   STEP 6 - REVIEW
+===================================================== */
+
+function startPayment() {
+
+    if (!applicationId) {
+
+        setMessage(
+            "reviewMessage",
+            "Your application ID is missing.",
+            "error"
+        );
+
+        return;
+
+    }
+
+
+    goToStep(7);
+
+}
+
+
+/* =====================================================
+   STEP 7 - INITIALIZE PAYMENT
+===================================================== */
+
+async function initializePayment() {
+
+    if (!applicationId) {
+
+        setMessage(
+            "paymentMessage",
+            "Application not found.",
+            "error"
+        );
+
+        return;
+
+    }
+
+
+    const token =
+        getAuthToken();
+
+
+    if (!token) {
+
+        handleUnauthorized();
+
+        return;
+
+    }
+
+
+    const button =
+        getElement(
+            "initializePaymentButton"
+        );
+
+
+    const originalText =
+        button.textContent;
+
+
+    button.disabled = true;
+
+    button.innerHTML =
+        '<span class="loader"></span>Preparing...';
+
+
+    setMessage(
+        "paymentMessage",
+        ""
+    );
+
+
+    try {
+
+        const response =
+            await fetch(
+                `/api/loans/${applicationId}/payment`,
+                {
+
+                    method: "POST",
+
+                    headers: {
+
+                        "Content-Type":
+                            "application/json",
+
+                        "Authorization":
+                            `Bearer ${token}`
+
+                    }
+
+                }
+            );
+
+
+        const data =
+            await response.json();
+
+
+        if (
+            response.status === 401
+        ) {
+
+            handleUnauthorized();
+
+            return;
+
+        }
+
+
+        if (!response.ok) {
+
+            setMessage(
+                "paymentMessage",
+                data.error ||
+                "Unable to initialize verification.",
+                "error"
+            );
+
+            return;
+
+        }
+
+
+        paymentReference =
+            data.reference;
+
+
+        try {
+
+            localStorage.setItem(
+                "amigo_payment_reference",
+                paymentReference
+            );
+
+        }
+
+        catch (error) {
+
+            console.warn(error);
+
+        }
+
+
+        /*
+           Open Paystack's authorization page.
+        */
+
+        if (
+            data.authorizationUrl
+        ) {
+
+            window.location.href =
+                data.authorizationUrl;
+
+        }
+
+        else {
+
+            setMessage(
+                "paymentMessage",
+                "Payment page could not be opened.",
+                "error"
+            );
+
+        }
+
+    }
+
+    catch (error) {
+
+        console.error(error);
+
+        setMessage(
+            "paymentMessage",
+            "Unable to connect to the server.",
+            "error"
+        );
+
+    }
+
+    finally {
+
+        button.disabled = false;
+
+        button.textContent =
+            originalText;
+
+    }
+
+}
+
+
+/* =====================================================
+   STEP 7 - VERIFY PAYMENT
+===================================================== */
+
+async function verifyPayment() {
+
+    if (!applicationId) {
+
+        setMessage(
+            "paymentMessage",
+            "Application not found.",
+            "error"
+        );
+
+        return;
+
+    }
+
+
+    if (!paymentReference) {
+
+        try {
+
+            paymentReference =
+                localStorage.getItem(
+                    "amigo_payment_reference"
+                );
+
+        }
+
+        catch (error) {
+
+            console.warn(error);
+
+        }
+
+    }
+
+
+    if (!paymentReference) {
+
+        setMessage(
+            "paymentMessage",
+            "No payment reference was found. Open the secure payment page first.",
+            "error"
+        );
+
+        return;
+
+    }
+
+
+    const token =
+        getAuthToken();
+
+
+    if (!token) {
+
+        handleUnauthorized();
+
+        return;
+
+    }
+
+
+    const button =
+        getElement(
+            "verifyPaymentButton"
+        );
+
+
+    const originalText =
+        button.textContent;
+
+
+    button.disabled = true;
+
+    button.innerHTML =
+        '<span class="loader"></span>Checking...';
+
+
+    try {
+
+        const response =
+            await fetch(
+
+                `/api/payments/verify/${encodeURIComponent(paymentReference)}`,
+
+                {
+
+                    method: "GET",
+
+                    headers: {
+
+                        "Authorization":
+                            `Bearer ${token}`
+
+                    }
+
+                }
+
+            );
+
+
+        const data =
+            await response.json();
+
+
+        if (
+            response.status === 401
+        ) {
+
+            handleUnauthorized();
+
+            return;
+
+        }
+
+
+        if (!response.ok) {
+
+            setMessage(
+                "paymentMessage",
+                data.error ||
+                "Unable to verify payment.",
+                "error"
+            );
+
+            return;
+
+        }
+
+
+        if (
+            data.paid === true
+        ) {
+
+            getElement(
+                "finalResult"
+            ).classList.remove(
+                "hidden"
+            );
+
+
+            getElement(
+                "finalStatus"
+            ).textContent =
+                data.status ||
+                "Under review";
+
+
+            setMessage(
+                "paymentMessage",
+                "Payment verified successfully.",
+                "success"
+            );
+
+
+            button.disabled = true;
+
+            button.textContent =
+                "Payment verified";
+
+        }
+
+        else {
+
+            setMessage(
+                "paymentMessage",
+                "Payment has not been confirmed yet. If you just paid, wait a moment and try again.",
+                "error"
+            );
+
+        }
+
+    }
+
+    catch (error) {
+
+        console.error(error);
+
+        setMessage(
+            "paymentMessage",
+            "Unable to connect to the server.",
+            "error"
+        );
+
+    }
+
+    finally {
+
+        if (
+            !button.disabled
+        ) {
+
+            button.textContent =
+                originalText;
+
+        }
+
+    }
+
+}
+
+
+/* =====================================================
+   LOAD SAVED APPLICATION
+===================================================== */
+
+async function loadExistingApplication() {
+
+    let savedId = null;
+
+
+    try {
+
+        savedId =
+            localStorage.getItem(
+                "amigo_current_application_id"
+            );
+
+    }
+
+    catch (error) {
+
+        console.warn(error);
+
+    }
+
+
+    if (!savedId) {
+
+        return;
+
+    }
+
+
+    const token =
+        getAuthToken();
+
+
+    if (!token) {
+
+        return;
+
+    }
+
+
+    try {
+
+        const response =
+            await fetch(
+                `/api/loans/${savedId}`,
+                {
+
+                    method: "GET",
+
+                    headers: {
+
+                        "Authorization":
+                            `Bearer ${token}`
+
+                    }
+
+                }
+            );
+
+
+        if (
+            response.status === 401
+        ) {
+
+            handleUnauthorized();
+
+            return;
+
+        }
+
+
+        if (!response.ok) {
+
+            return;
+
+        }
+
+
+        const data =
+            await response.json();
+
+
+        if (
+            !data.application
+        ) {
+
+            return;
+
+        }
+
+
+        const application =
+            data.application;
+
+
+        applicationId =
+            application.id;
+
+
+        selectedLoanType =
+            application.loan_type;
+
+
+        preApprovedAmount =
+            Number(
+                application.preapproved_amount || 0
+            );
+
+
+        getElement(
+            "applicationIdDisplay"
+        ).textContent =
+            "#" + applicationId;
+
+
+        getElement(
+            "finalPreapprovedAmount"
+        ).textContent =
+            money(
+                preApprovedAmount
+            );
+
+
+        /*
+           If the application already exists,
+           don't create another application.
+        */
+
+        if (
+            application.bank_name &&
+            application.account_name
+        ) {
+
+            getElement(
+                "reviewLoanType"
+            ).textContent =
+                application.loan_type;
+
+
+            getElement(
+                "reviewFullName"
+            ).textContent =
+                application.full_name;
+
+
+            getElement(
+                "reviewPhone"
+            ).textContent =
+                application.phone;
+
+
+            getElement(
+                "reviewAmount"
+            ).textContent =
+                money(
+                    application.requested_amount
+                );
+
+
+            getElement(
+                "reviewIncome"
+            ).textContent =
+                money(
+                    application.monthly_income
+                );
+
+
+            getElement(
+                "reviewBank"
+            ).textContent =
+                application.bank_name;
+
+
+            getElement(
+                "reviewAccount"
+            ).textContent =
+                "Saved";
+
+
+            if (
+                application.payment_status ===
+                "paid"
+            ) {
+
+                goToStep(7);
+
+                getElement(
+                    "finalResult"
+                ).classList.remove(
+                    "hidden"
+                );
+
+                getElement(
+                    "finalStatus"
+                ).textContent =
+                    application.status ||
+                    "Under review";
+
+            }
+
+        }
+
+    }
+
+    catch (error) {
+
+        console.warn(
+            "Could not restore application:",
+            error
+        );
+
+    }
+
+}
+
+
+/* =====================================================
+   PAGE START
+===================================================== */
+
+document.addEventListener(
+    "DOMContentLoaded",
+    () => {
+
+        loadExistingApplication();
+
+    }
+);
+
+</script>
+
+</body>
+</html>

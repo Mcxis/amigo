@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Amigo - Profile</title>
+
+<style>
+
+* {
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    margin: 0;
+    background: #f4f8f5;
+    color: #102217;
+    padding-bottom: 90px;
+}
+
+.header {
+    background: white;
+    padding: 22px;
+    border-bottom: 1px solid #e5ebe6;
+}
+
+.header h2 {
+    margin: 0;
+}
+
+.content {
+    max-width: 700px;
+    margin: auto;
+    padding: 22px;
+}
+
+.profile-card {
+    background: white;
+    padding: 25px;
+    border-radius: 18px;
+    margin-bottom: 18px;
+    border: 1px solid #e5ebe6;
+    box-shadow: 0 5px 20px rgba(0,0,0,.05);
+}
+
+.profile-top {
+    text-align: center;
+    padding-bottom: 20px;
+}
+
+.avatar {
+    width: 75px;
+    height: 75px;
+    border-radius: 50%;
+    background: #08a63c;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 12px;
+    font-size: 30px;
+    font-weight: bold;
+}
+
+.profile-top h2 {
+    margin: 5px 0;
+}
+
+.profile-top p {
+    margin: 5px 0;
+    color: #718078;
+}
+
+.section-title {
+    margin-top: 10px;
+    margin-bottom: 15px;
+}
+
+.info-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 15px 0;
+    border-bottom: 1px solid #edf1ee;
+}
+
+.info-row:last-child {
+    border-bottom: none;
+}
+
+.info-label {
+    color: #718078;
+}
+
+.info-value {
+    font-weight: bold;
+    text-align: right;
+    word-break: break-word;
+}
+
+.menu-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 17px 5px;
+    border-bottom: 1px solid #edf1ee;
+    cursor: pointer;
+}
+
+.menu-item:last-child {
+    border-bottom: none;
+}
+
+.menu-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.menu-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: #eaf8ee;
+    color: #08a63c;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 19px;
+}
+
+.arrow {
+    color: #718078;
+}
+
+.logout-btn {
+    width: 100%;
+    border: none;
+    padding: 15px;
+    border-radius: 11px;
+    background: #fff0f0;
+    color: #d62828;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 5px;
+}
+
+.message {
+    text-align: center;
+    padding: 25px;
+    color: #718078;
+}
+
+.nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: white;
+    display: flex;
+    justify-content: space-around;
+    padding: 13px 5px;
+    border-top: 1px solid #dfe9e2;
+    z-index: 1000;
+}
+
+.nav a {
+    text-decoration: none;
+    color: #718078;
+    text-align: center;
+    font-size: 13px;
+}
+
+.nav a.active {
+    color: #067f2e;
+    font-weight: bold;
+}
+
+.icon {
+    font-size: 20px;
+    display: block;
+    margin-bottom: 3px;
+}
+
+.hidden {
+    display: none;
+}
+
+</style>
+
+</head>
+
+<body data-protected="true">
+
+<div class="header">
+    <h2>Profile</h2>
+</div>
+
+
+<div class="content">
+
+    <!-- PROFILE SUMMARY -->
+
+    <div class="profile-card">
+
+        <div class="profile-top">
+
+            <div class="avatar" id="avatar">
+                ?
+            </div>
+
+            <h2 id="profileName">
+                Loading...
+            </h2>
+
+            <p id="profileEmail">
+                Loading...
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- ACCOUNT INFORMATION -->
+
+    <div class="profile-card">
+
+        <h3 class="section-title">
+            Account
+        </h3>
+
+        <div class="info-row">
+
+            <span class="info-label">
+                Full Name
+            </span>
+
+            <span
+                class="info-value"
+                id="accountName"
+            >
+                —
+            </span>
+
+        </div>
+
+
+        <div class="info-row">
+
+            <span class="info-label">
+                Email
+            </span>
+
+            <span
+                class="info-value"
+                id="accountEmail"
+            >
+                —
+            </span>
+
+        </div>
+
+
+        <div class="info-row">
+
+            <span class="info-label">
+                Phone Number
+            </span>
+
+            <span
+                class="info-value"
+                id="accountPhone"
+            >
+                —
+            </span>
+
+        </div>
+
+
+        <div class="info-row">
+
+            <span class="info-label">
+                Account ID
+            </span>
+
+            <span
+                class="info-value"
+                id="accountId"
+            >
+                —
+            </span>
+
+        </div>
+
+
+        <div class="info-row">
+
+            <span class="info-label">
+                Member Since
+            </span>
+
+            <span
+                class="info-value"
+                id="createdAt"
+            >
+                —
+            </span>
+
+        </div>
+
+    </div>
+
+
+    <!-- SETTINGS / INFORMATION -->
+
+    <div class="profile-card">
+
+        <h3 class="section-title">
+            More
+        </h3>
+
+
+        <div
+            class="menu-item"
+            onclick="showMessage('Account information is managed securely from your account.')"
+        >
+
+            <div class="menu-left">
+
+                <div class="menu-icon">
+                    👤
+                </div>
+
+                <span>
+                    Account Information
+                </span>
+
+            </div>
+
+            <span class="arrow">
+                ›
+            </span>
+
+        </div>
+
+
+        <div
+            class="menu-item"
+            onclick="showMessage('Please review our terms before using Amigo services.')"
+        >
+
+            <div class="menu-left">
+
+                <div class="menu-icon">
+                    📄
+                </div>
+
+                <span>
+                    Terms & Conditions
+                </span>
+
+            </div>
+
+            <span class="arrow">
+                ›
+            </span>
+
+        </div>
+
+
+        <div
+            class="menu-item"
+            onclick="showMessage('Your privacy and security are important to us.')"
+        >
+
+            <div class="menu-left">
+
+                <div class="menu-icon">
+                    🔒
+                </div>
+
+                <span>
+                    Privacy & Security
+                </span>
+
+            </div>
+
+            <span class="arrow">
+                ›
+            </span>
+
+        </div>
+
+
+        <div
+            class="menu-item"
+            onclick="showMessage('Contact support through the support channel configured for your Amigo deployment.')"
+        >
+
+            <div class="menu-left">
+
+                <div class="menu-icon">
+                    ?
+                </div>
+
+                <span>
+                    Help & Support
+                </span>
+
+            </div>
+
+            <span class="arrow">
+                ›
+            </span>
+
+        </div>
+
+    </div>
+
+
+    <!-- LOGOUT -->
+
+    <div class="profile-card">
+
+        <button
+            class="logout-btn"
+            onclick="handleLogout()"
+        >
+            Log Out
+        </button>
+
+    </div>
+
+
+    <div
+        class="message"
+        id="profileMessage"
+    ></div>
+
+</div>
+
+
+<!-- BOTTOM NAVIGATION -->
+
+<div class="nav">
+
+    <a href="home.html">
+
+        <span class="icon">⌂</span>
+
+        Home
+
+    </a>
+
+
+    <a href="loans.html">
+
+        <span class="icon">▣</span>
+
+        Loans
+
+    </a>
+
+
+    <a href="records.html">
+
+        <span class="icon">↻</span>
+
+        Records
+
+    </a>
+
+
+    <a
+        href="profile.html"
+        class="active"
+    >
+
+        <span class="icon">●</span>
+
+        Profile
+
+    </a>
+
+</div>
+
+
+<script src="app.js"></script>
+
+
+<script>
+
+/* =====================================================
+   LOAD LOGGED-IN USER
+===================================================== */
+
+async function loadProfile() {
+
+    const token =
+        typeof getToken === "function"
+            ? getToken()
+            : localStorage.getItem("token");
+
+
+    if (!token) {
+
+        window.location.href =
+            "index.html";
+
+        return;
+
+    }
+
+
+    try {
+
+        const response =
+            await fetch(
+                "/api/me",
+                {
+
+                    method: "GET",
+
+                    headers: {
+
+                        "Authorization":
+                            `Bearer ${token}`
+
+                    }
+
+                }
+            );
+
+
+        if (
+            response.status === 401
+        ) {
+
+            clearLogin();
+
+            return;
+
+        }
+
+
+        const data =
+            await response.json();
+
+
+        if (!response.ok) {
+
+            throw new Error(
+                data.error ||
+                "Unable to load profile."
+            );
+
+        }
+
+
+        const user =
+            data.user;
+
+
+        /*
+         * PROFILE HEADER
+         */
+
+        document
+            .getElementById(
+                "profileName"
+            )
+            .textContent =
+                user.full_name || "User";
+
+
+        document
+            .getElementById(
+                "profileEmail"
+            )
+            .textContent =
+                user.email || "";
+
+
+        /*
+         * AVATAR INITIAL
+         */
+
+        const name =
+            user.full_name || "U";
+
+
+        document
+            .getElementById(
+                "avatar"
+            )
+            .textContent =
+                name
+                    .charAt(0)
+                    .toUpperCase();
+
+
+        /*
+         * ACCOUNT DETAILS
+         */
+
+        document
+            .getElementById(
+                "accountName"
+            )
+            .textContent =
+                user.full_name || "—";
+
+
+        document
+            .getElementById(
+                "accountEmail"
+            )
+            .textContent =
+                user.email || "—";
+
+
+        document
+            .getElementById(
+                "accountPhone"
+            )
+            .textContent =
+                user.phone || "—";
+
+
+        document
+            .getElementById(
+                "accountId"
+            )
+            .textContent =
+                user.id || "—";
+
+
+        /*
+         * FORMAT ACCOUNT CREATION DATE
+         */
+
+        if (user.created_at) {
+
+            const date =
+                new Date(
+                    user.created_at
+                );
+
+
+            document
+                .getElementById(
+                    "createdAt"
+                )
+                .textContent =
+                    date.toLocaleDateString(
+                        "en-NG",
+                        {
+                            day: "numeric",
+                            month: "long",
+                            year: "numeric"
+                        }
+                    );
+
+        }
+
+    }
+
+    catch (error) {
+
+        console.error(
+            "Profile error:",
+            error
+        );
+
+
+        document
+            .getElementById(
+                "profileMessage"
+            )
+            .textContent =
+                "Unable to load your account information.";
+
+    }
+
+}
+
+
+/* =====================================================
+   CLEAR LOGIN
+===================================================== */
+
+function clearLogin() {
+
+    /*
+     * Remove the token using the same
+     * storage key used by your app.
+     */
+
+    localStorage.removeItem("token");
+    localStorage.removeItem("amigoToken");
+    localStorage.removeItem("authToken");
+
+
+    window.location.href =
+        "index.html";
+
+}
+
+
+/* =====================================================
+   LOGOUT
+===================================================== */
+
+function handleLogout() {
+
+    /*
+     * If app.js already provides logout(),
+     * use it so every page uses the same
+     * logout behavior.
+     */
+
+    if (
+        typeof logout === "function"
+    ) {
+
+        logout();
+
+        return;
+
+    }
+
+
+    clearLogin();
+
+}
+
+
+/* =====================================================
+   SIMPLE MESSAGE
+===================================================== */
+
+function showMessage(text) {
+
+    document
+        .getElementById(
+            "profileMessage"
+        )
+        .textContent =
+            text;
+
+}
+
+
+/* =====================================================
+   START
+===================================================== */
+
+document.addEventListener(
+    "DOMContentLoaded",
+    loadProfile
+);
+
+</script>
+
+</body>
+
+</html>

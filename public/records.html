@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Amigo - Repayment Records</title>
+
+<style>
+
+*{box-sizing:border-box}
+
+body{
+    margin:0;
+    font-family:Arial,sans-serif;
+    background:#f4f8f5;
+    color:#102217;
+}
+
+.sidebar{
+    position:fixed;
+    left:0;
+    top:0;
+    bottom:0;
+    width:245px;
+    background:#fff;
+    border-right:1px solid #e5ebe6;
+    padding:25px 17px;
+}
+
+.logo{
+    font-size:30px;
+    font-weight:800;
+    color:#08a63c;
+    padding:5px 12px 35px;
+}
+
+.logo span{color:#102217}
+
+.nav a{
+    display:block;
+    text-decoration:none;
+    color:#68746c;
+    padding:13px;
+    border-radius:11px;
+    margin:4px 0;
+}
+
+.nav a:hover,
+.nav a.active{
+    background:#eaf8ee;
+    color:#067f2e;
+    font-weight:700;
+}
+
+.main{
+    margin-left:245px;
+    padding:35px 5%;
+}
+
+.card{
+    background:#fff;
+    border:1px solid #e5ebe6;
+    border-radius:20px;
+    padding:60px 25px;
+    text-align:center;
+}
+
+.icon{
+    width:70px;
+    height:70px;
+    border-radius:50%;
+    background:#eaf8ee;
+    color:#067f2e;
+    display:grid;
+    place-items:center;
+    margin:0 auto 18px;
+    font-size:28px;
+}
+
+.card h2{
+    margin-bottom:8px;
+}
+
+.card p{
+    color:#718078;
+    max-width:450px;
+    margin:auto;
+    line-height:1.6;
+}
+
+.subtitle{
+    color:#718078;
+    margin-top:6px;
+    margin-bottom:25px;
+}
+
+.mobile-nav{display:none;}
+
+@media(max-width:750px){
+
+    .sidebar{display:none}
+
+    .main{
+        margin-left:0;
+        padding:25px 15px 90px;
+    }
+
+    .mobile-nav{
+        position:fixed;
+        z-index:20;
+        bottom:0;
+        left:0;
+        right:0;
+        display:flex;
+        justify-content:space-around;
+        background:#fff;
+        border-top:1px solid #dfe9e2;
+        padding:10px 4px;
+    }
+
+    .mobile-nav a{
+        flex:1;
+        text-align:center;
+        text-decoration:none;
+        color:#718078;
+        font-size:12px;
+        padding:3px 0;
+    }
+
+    .mobile-nav a span{
+        display:block;
+        font-size:20px;
+        margin-bottom:2px;
+    }
+
+    .mobile-nav a.active{
+        color:#067f2e;
+        font-weight:700;
+    }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+
+<div class="logo">
+    amigo<span>.</span>
+</div>
+
+<nav class="nav">
+
+<a href="home.html">
+    ⌂ &nbsp; Home
+</a>
+
+<a href="loans.html">
+    ▣ &nbsp; Loans
+</a>
+
+<a href="records.html" class="active">
+    ↻ &nbsp; Repayment Records
+</a>
+
+<a href="profile.html">
+    ◯ &nbsp; Profile
+</a>
+
+</nav>
+
+</aside>
+
+
+<main class="main">
+
+<h1>
+    Repayment Records
+</h1>
+
+<div class="subtitle">
+    Your repayment history will appear here.
+</div>
+
+
+<div class="card">
+
+<div class="icon">
+    ↻
+</div>
+
+<h2>
+    No repayment records
+</h2>
+
+<p>
+    You don't have any repayment records yet.
+    Your repayment history will appear here
+    after you have an active loan and make a repayment.
+</p>
+
+</div>
+
+</main>
+
+
+<div class="mobile-nav">
+<a href="home.html"><span>⌂</span>Home</a>
+<a href="loans.html"><span>▣</span>Loans</a>
+<a href="records.html" class="active"><span>↻</span>Records</a>
+<a href="profile.html"><span>◯</span>Profile</a>
+</div>
+
+</body>
+</html>

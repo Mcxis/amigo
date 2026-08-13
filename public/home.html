@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+>
+
+<title>Amigo - Home</title>
+
+<style>
+
+* {
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    margin: 0;
+    background: #f4f8f5;
+    color: #102217;
+    padding-bottom: 90px;
+}
+
+.header {
+    background: white;
+    padding: 22px;
+    border-bottom: 1px solid #e5ebe6;
+}
+
+.header h2 {
+    margin: 0 0 6px;
+}
+
+.header p {
+    margin: 0;
+    color: #718078;
+}
+
+.content {
+    padding: 22px;
+    max-width: 700px;
+    margin: auto;
+}
+
+.card {
+    background: white;
+    padding: 22px;
+    border-radius: 16px;
+    margin-bottom: 18px;
+    border: 1px solid #e5ebe6;
+    box-shadow: 0 5px 20px rgba(0,0,0,.05);
+}
+
+.card h3 {
+    margin-top: 0;
+}
+
+.apply.secondary {
+    background: #eaf8ee;
+    color: #067f2e;
+    border: 1px solid #bfe8ca;
+}
+
+.apply {
+    display: block;
+    text-align: center;
+    text-decoration: none;
+    background: #08a63c;
+    color: white;
+    padding: 15px;
+    border-radius: 10px;
+    margin-top: 15px;
+}
+
+.nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: white;
+    display: flex;
+    justify-content: space-around;
+    padding: 13px 5px;
+    border-top: 1px solid #dfe9e2;
+}
+
+.nav a {
+    text-decoration: none;
+    color: #718078;
+    text-align: center;
+    font-size: 13px;
+}
+
+.nav a.active {
+    color: #067f2e;
+    font-weight: bold;
+}
+
+.icon {
+    font-size: 20px;
+    display: block;
+    margin-bottom: 3px;
+}
+
+</style>
+
+</head>
+
+
+<body data-protected="true">
+
+
+<div class="header">
+
+    <h2>
+        Hello,
+        <span data-user-name>...</span>
+    </h2>
+
+    <p>
+        Welcome to Amigo
+    </p>
+
+</div>
+
+
+<div class="content">
+
+    <div class="card">
+
+        <h3>Need a loan?</h3>
+
+        <p>
+            Choose between a Personal Loan
+            or Business Loan and start your
+            application.
+        </p>
+
+        <a
+            href="loans.html"
+            class="apply"
+        >
+            Apply for a Loan
+        </a>
+
+    </div>
+
+
+    <div class="card">
+
+        <h3>Loan Records</h3>
+
+        <p>
+            View your loan and repayment history.
+        </p>
+
+        <a href="records.html" class="apply secondary">
+            View Records
+        </a>
+
+    </div>
+
+
+    <div class="card">
+
+        <h3>Your Account</h3>
+
+        <p>
+            Manage your personal information
+            from your profile.
+        </p>
+
+    </div>
+
+</div>
+
+
+<!-- NAVIGATION -->
+
+<div class="nav">
+
+    <a
+        href="home.html"
+        class="active"
+    >
+        <span class="icon">⌂</span>
+        Home
+    </a>
+
+
+    <a href="loans.html">
+
+        <span class="icon">▣</span>
+        Loans
+
+    </a>
+
+
+    <a href="records.html">
+
+        <span class="icon">↻</span>
+        Records
+
+    </a>
+
+
+    <a href="profile.html">
+
+        <span class="icon">●</span>
+        Profile
+
+    </a>
+
+</div>
+
+
+<script src="app.js"></script>
+
+</body>
+
+</html>
