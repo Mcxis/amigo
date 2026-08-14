@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+>
+
+<title>Amigo Admin - Payments</title>
+
+<style>
+
+* {
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    margin: 0;
+    background: #f4f8f5;
+    color: #102217;
+}
+
+header {
+    background: white;
+    padding: 20px;
+    border-bottom: 1px solid #e5ebe6;
+}
+
+.container {
+    max-width: 1100px;
+    margin: auto;
+    padding: 20px;
+}
+
+.total {
+    background: white;
+    padding: 25px;
+    border-radius: 15px;
+    margin-bottom: 20px;
+}
+
+.total strong {
+    font-size: 32px;
+}
+
+.table-wrap {
+    background: white;
+    border-radius: 15px;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 800px;
+}
+
+th,
+td {
+    padding: 14px;
+    text-align: left;
+    border-bottom: 1px solid #edf1ee;
+}
+
+th {
+    background: #f8faf8;
+}
+
+a {
+    color: #067f2e;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+    <strong>
+        Amigo Admin — Payments
+    </strong>
+
+    &nbsp; | &nbsp;
+
+    <a href="index.html">
+        Dashboard
+    </a>
+
+</header>
+
+
+<div class="container">
+
+    <div class="total">
+
+        <div>
+            Successful verification fees
+        </div>
+
+        <strong id="total">
+            ₦0
+        </strong>
+
+    </div>
+
+
+    <div class="table-wrap">
+
+        <table>
+
+            <thead>
+
+                <tr>
+
+                    <th>Reference</th>
+
+                    <th>Application</th>
+
+                    <th>Applicant</th>
+
+                    <th>Amount</th>
+
+                    <th>Currency</th>
+
+                    <th>Status</th>
+
+                    <th>Date</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody id="payments">
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+
+<script>
+
+const token =
+    localStorage.getItem(
+        "amigoAdminToken"
+    );
+
+
+if (!token) {
+
+    window.location.href =
+        "login.html";
+
+}
+
+
+async function loadPayments() {
+
+    const response =
+        await fetch(
+            "/api/admin/payments",
+            {
+
+                headers: {
+
+                    Authorization:
+                        `Bearer ${token}`
+
+                }
+
+            }
+        );
+
+
+    if (
+        response.status === 401 ||
+        response.status === 403
+    ) {
+
+        localStorage.removeItem(
+            "amigoAdminToken"
+        );
+
+        window.location.href =
+            "login.html";
+
+        return;
+
+    }
+
+
+    const data =
+        await response.json();
+
+
+    document.getElementById(
+        "total"
+    ).textContent =
+        "₦" +
+        Number(
+            data.total
+        ).toLocaleString();
+
+
+    const tbody =
+        document.getElementById(
+            "payments"
+        );
+
+
+    tbody.innerHTML = "";
+
+
+    for (
+        const payment of
+        data.payments
+    ) {
+
+        const row =
+            document.createElement(
+                "tr"
+            );
+
+
+        row.innerHTML = `
+
+            <td>
+                ${escapeHtml(
+                    payment.reference
+                )}
+            </td>
+
+            <td>
+                #${payment.application_id}
+            </td>
+
+            <td>
+                ${escapeHtml(
+                    payment.full_name || "-"
+                )}
+            </td>
+
+            <td>
+                ₦${Number(
+                    payment.amount / 100
+                ).toLocaleString()}
+            </td>
+
+            <td>
+                ${escapeHtml(
+                    payment.currency
+                )}
+            </td>
+
+            <td>
+                ${escapeHtml(
+                    payment.status
+                )}
+            </td>
+
+            <td>
+                ${new Date(
+                    payment.created_at
+                ).toLocaleString()}
+            </td>
+
+        `;
+
+
+        tbody.appendChild(row);
+
+    }
+
+}
+
+
+function escapeHtml(value) {
+
+    return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+
+}
+
+
+loadPayments();
+
+</script>
+
+</body>
+
+</html>

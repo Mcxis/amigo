@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+>
+
+<title>Amigo Admin - Loans</title>
+
+<style>
+
+* {
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    margin: 0;
+    background: #f4f8f5;
+    color: #102217;
+}
+
+header {
+    background: white;
+    padding: 20px;
+    border-bottom: 1px solid #e5ebe6;
+}
+
+.container {
+    max-width: 1200px;
+    margin: auto;
+    padding: 20px;
+}
+
+.table-wrap {
+    background: white;
+    border-radius: 15px;
+    overflow-x: auto;
+    border: 1px solid #e5ebe6;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 850px;
+}
+
+th,
+td {
+    padding: 14px;
+    text-align: left;
+    border-bottom: 1px solid #edf1ee;
+}
+
+th {
+    background: #f8faf8;
+}
+
+select {
+    padding: 8px;
+    border-radius: 8px;
+    border: 1px solid #dfe9e2;
+}
+
+a {
+    color: #067f2e;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+    <strong>Amigo Admin — Loans</strong>
+
+    &nbsp; | &nbsp;
+
+    <a href="index.html">
+        Dashboard
+    </a>
+
+</header>
+
+
+<div class="container">
+
+    <h1>Loan Applications</h1>
+
+    <div class="table-wrap">
+
+        <table>
+
+            <thead>
+
+                <tr>
+
+                    <th>ID</th>
+
+                    <th>Applicant</th>
+
+                    <th>Type</th>
+
+                    <th>Requested</th>
+
+                    <th>Pre-approved</th>
+
+                    <th>Payment</th>
+
+                    <th>Status</th>
+
+                    <th>Date</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody id="loans">
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+
+<script>
+
+const token =
+    localStorage.getItem(
+        "amigoAdminToken"
+    );
+
+
+if (!token) {
+
+    window.location.href =
+        "login.html";
+
+}
+
+
+async function loadLoans() {
+
+    const response =
+        await fetch(
+            "/api/admin/loans",
+            {
+
+                headers: {
+
+                    Authorization:
+                        `Bearer ${token}`
+
+                }
+
+            }
+        );
+
+
+    if (
+        response.status === 401 ||
+        response.status === 403
+    ) {
+
+        localStorage.removeItem(
+            "amigoAdminToken"
+        );
+
+        window.location.href =
+            "login.html";
+
+        return;
+
+    }
+
+
+    const data =
+        await response.json();
+
+
+    const tbody =
+        document.getElementById(
+            "loans"
+        );
+
+
+    tbody.innerHTML = "";
+
+
+    for (
+        const loan of
+        data.applications
+    ) {
+
+        const row =
+            document.createElement(
+                "tr"
+            );
+
+
+        row.innerHTML = `
+
+            <td>${loan.id}</td>
+
+            <td>
+                ${escapeHtml(loan.full_name)}
+                <br>
+                <small>
+                    ${escapeHtml(loan.email)}
+                </small>
+            </td>
+
+            <td>
+                ${escapeHtml(loan.loan_type)}
+            </td>
+
+            <td>
+                ₦${Number(
+                    loan.requested_amount
+                ).toLocaleString()}
+            </td>
+
+            <td>
+                ₦${Number(
+                    loan.preapproved_amount
+                ).toLocaleString()}
+            </td>
+
+            <td>
+                ${escapeHtml(
+                    loan.payment_status
+                )}
+            </td>
+
+            <td>
+
+                <select
+                    onchange="
+                        updateStatus(
+                            ${loan.id},
+                            this.value
+                        )
+                    "
+                >
+
+                    ${statusOptions(
+                        loan.status
+                    )}
+
+                </select>
+
+            </td>
+
+            <td>
+                ${new Date(
+                    loan.created_at
+                ).toLocaleDateString()}
+            </td>
+
+        `;
+
+
+        tbody.appendChild(row);
+
+    }
+
+}
+
+
+function statusOptions(current) {
+
+    const options = [
+
+        "draft",
+
+        "under_review",
+
+        "approved",
+
+        "rejected"
+
+    ];
+
+
+    return options.map(
+        status => `
+
+            <option
+                value="${status}"
+                ${status === current
+                    ? "selected"
+                    : ""}
+            >
+                ${status}
+            </option>
+
+        `
+    ).join("");
+
+}
+
+
+async function updateStatus(
+    id,
+    status
+) {
+
+    const response =
+        await fetch(
+            `/api/admin/loans/${id}/status`,
+            {
+
+                method: "PATCH",
+
+                headers: {
+
+                    "Content-Type":
+                        "application/json",
+
+                    Authorization:
+                        `Bearer ${token}`
+
+                },
+
+                body:
+                    JSON.stringify({
+                        status
+                    })
+
+            }
+        );
+
+
+    if (
+        !response.ok
+    ) {
+
+        alert(
+            "Unable to update application."
+        );
+
+        return;
+
+    }
+
+
+    alert(
+        "Application status updated."
+    );
+
+}
+
+
+function escapeHtml(value) {
+
+    return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+
+}
+
+
+loadLoans();
+
+</script>
+
+</body>
+
+</html>

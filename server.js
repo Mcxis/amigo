@@ -176,7 +176,6 @@ CREATE TABLE IF NOT EXISTS payment_events (
 
 `);
 
-
 /* =====================================================
    SECURITY
 ===================================================== */
@@ -248,6 +247,892 @@ const paymentLimiter =
 
     });
 
+/* =====================================================
+   ADMIN SYSTEM
+===================================================== */
+
+/*
+   Development admin credentials.
+
+   IMPORTANT:
+   Change these before putting the application
+   into production.
+
+   ADMIN_EMAIL and ADMIN_PASSWORD should eventually
+   be stored in your .env file.
+*/
+
+const ADMIN_EMAIL =
+    process.env.ADMIN_EMAIL || "admin@amigo.test";
+
+const ADMIN_PASSWORD =
+    process.env.ADMIN_PASSWORD || "ChangeMe123!";
+
+
+/* =====================================================
+   ADMIN TOKEN
+===================================================== */
+
+function createAdminToken() {
+
+    return jwt.sign(
+
+        {
+            admin: true
+        },
+
+        JWT_SECRET,
+
+        {
+            expiresIn: "4h"
+        }
+
+    );
+
+}
+
+
+/* =====================================================
+   ADMIN AUTHENTICATION
+===================================================== */
+
+function authenticateAdmin(
+    req,
+    res,
+    next
+) {
+
+    const header =
+        req.headers.authorization || "";
+
+
+    if (
+        !header.startsWith("Bearer ")
+    ) {
+
+        return res.status(401).json({
+
+            error:
+                "Admin authentication required."
+
+        });
+
+    }
+
+
+    const token =
+        header.slice(7);
+
+
+    try {
+
+        const decoded =
+            jwt.verify(
+                token,
+                JWT_SECRET
+            );
+
+
+        if (
+            decoded.admin !== true
+        ) {
+
+            return res.status(403).json({
+
+                error:
+                    "Admin access required."
+
+            });
+
+        }
+
+
+        req.isAdmin = true;
+
+        next();
+
+    }
+
+    catch {
+
+        return res.status(401).json({
+
+            error:
+                "Invalid or expired admin session."
+
+        });
+
+    }
+
+}
+
+
+/* =====================================================
+   ADMIN LOGIN
+===================================================== */
+
+app.post(
+    "/api/admin/login",
+    authLimiter,
+    (req, res) => {
+
+        try {
+
+            const email =
+                clean(
+                    req.body.email
+                ).toLowerCase();
+
+            const password =
+                String(
+                    req.body.password || ""
+                );
+
+
+            if (
+                !email ||
+                !password
+            ) {
+
+                return res.status(400).json({
+
+                    error:
+                        "Email and password are required."
+
+                });
+
+            }
+console.log("ADMIN LOGIN DEBUG:", {
+    receivedEmail: email,
+    expectedEmail: ADMIN_EMAIL.toLowerCase(),
+    passwordLength: password.length,
+    expectedPasswordLength: ADMIN_PASSWORD.length
+});
+
+            if (
+                email !==
+                ADMIN_EMAIL.toLowerCase() ||
+                password !==
+                ADMIN_PASSWORD
+            ) {
+
+                return res.status(401).json({
+
+                    error:
+                        "Invalid admin credentials."
+
+                });
+
+            }
+
+
+            const token =
+                createAdminToken();
+
+
+            return res.json({
+
+                message:
+                    "Admin login successful.",
+
+                token
+
+            });
+
+        }
+
+        catch (error) {
+
+            console.error(
+                "Admin login error:",
+                error
+            );
+
+
+            return res.status(500).json({
+
+                error:
+                    "Admin login failed."
+
+            });
+
+        }
+
+    }
+);
+
+
+/* =====================================================
+   ADMIN DASHBOARD
+===================================================== */
+
+app.get(
+    "/api/admin/dashboard",
+    authenticateAdmin,
+    (req, res) => {
+
+        try {
+
+            const users =
+                db.prepare(`
+
+                    SELECT COUNT(*) AS count
+
+                    FROM users
+
+                `).get().count;
+
+
+            const applications =
+                db.prepare(`
+
+                    SELECT COUNT(*) AS count
+
+                    FROM loan_applications
+
+                `).get().count;
+
+
+            const underReview =
+                db.prepare(`
+
+                    SELECT COUNT(*) AS count
+
+                    FROM loan_applications
+
+                    WHERE status = 'under_review'
+
+                `).get().count;
+
+
+            const approved =
+                db.prepare(`
+
+                    SELECT COUNT(*) AS count
+
+                    FROM loan_applications
+
+                    WHERE status = 'approved'
+
+                `).get().count;
+
+
+            const rejected =
+                db.prepare(`
+
+                    SELECT COUNT(*) AS count
+
+                    FROM loan_applications
+
+                    WHERE status = 'rejected'
+
+                `).get().count;
+
+
+            const successfulPayments =
+                db.prepare(`
+
+                    SELECT COUNT(*) AS count
+
+                    FROM payment_events
+
+                    WHERE status = 'success'
+
+                `).get().count;
+
+
+            const paymentTotal =
+                db.prepare(`
+
+                    SELECT
+                        COALESCE(
+                            SUM(amount),
+                            0
+                        ) AS total
+
+                    FROM payment_events
+
+                    WHERE status = 'success'
+
+                `).get().total;
+
+
+            return res.json({
+
+                users,
+
+                applications,
+
+                underReview,
+
+                approved,
+
+                rejected,
+
+                successfulPayments,
+
+                paymentTotal,
+
+                currency:
+                    "NGN"
+
+            });
+
+        }
+
+        catch (error) {
+
+            console.error(
+                "Admin dashboard error:",
+                error
+            );
+
+
+            return res.status(500).json({
+
+                error:
+                    "Unable to load dashboard."
+
+            });
+
+        }
+
+    }
+);
+
+
+/* =====================================================
+   ADMIN LOANS
+===================================================== */
+
+app.get(
+    "/api/admin/loans",
+    authenticateAdmin,
+    (req, res) => {
+
+        try {
+
+            const loans =
+                db.prepare(`
+
+                    SELECT
+
+                        l.id,
+
+                        l.loan_type,
+
+                        l.requested_amount,
+
+                        l.preapproved_amount,
+
+                        l.monthly_income,
+
+                        l.full_name,
+
+                        l.phone,
+
+                        l.payment_status,
+
+                        l.status,
+
+                        l.created_at,
+
+                        l.updated_at,
+
+                        u.email
+
+                    FROM loan_applications l
+
+                    JOIN users u
+                    ON u.id = l.user_id
+
+                    ORDER BY
+                        l.id DESC
+
+                `).all();
+
+
+            return res.json({
+
+                applications:
+                    loans
+
+            });
+
+        }
+
+        catch (error) {
+
+            console.error(
+                "Admin loans error:",
+                error
+            );
+
+
+            return res.status(500).json({
+
+                error:
+                    "Unable to load loan applications."
+
+            });
+
+        }
+
+    }
+);
+
+
+/* =====================================================
+   ADMIN SINGLE LOAN
+===================================================== */
+
+app.get(
+    "/api/admin/loans/:id",
+    authenticateAdmin,
+    (req, res) => {
+
+        try {
+
+            const id =
+                Number(
+                    req.params.id
+                );
+
+
+            if (
+                !Number.isInteger(id)
+            ) {
+
+                return res.status(400).json({
+
+                    error:
+                        "Invalid application ID."
+
+                });
+
+            }
+
+
+            const application =
+                db.prepare(`
+
+                    SELECT
+
+                        l.id,
+                        l.loan_type,
+                        l.requested_amount,
+                        l.preapproved_amount,
+                        l.monthly_income,
+                        l.marital_status,
+                        l.children,
+                        l.purpose,
+                        l.full_name,
+                        l.dob,
+                        l.phone,
+
+                        l.bvn,
+                        l.nin,
+
+                        l.bank_name,
+                        l.account_number,
+                        l.account_name,
+
+                        l.payment_reference,
+                        l.payment_status,
+
+                        l.status,
+                        l.created_at,
+                        l.updated_at,
+
+                        u.email
+
+                    FROM loan_applications l
+
+                    JOIN users u
+                    ON u.id = l.user_id
+
+                    WHERE l.id = ?
+
+                `).get(id);
+
+
+            if (!application) {
+
+                return res.status(404).json({
+
+                    error:
+                        "Application not found."
+
+                });
+
+            }
+
+
+            /*
+              Mask sensitive information.
+            */
+
+            const masked =
+                {
+
+                    ...application,
+
+                    bvn:
+                        application.bvn
+                            ? "********" +
+                              application.bvn.slice(-3)
+                            : null,
+
+                    nin:
+                        application.nin
+                            ? "********" +
+                              application.nin.slice(-3)
+                            : null,
+
+                    account_number:
+                        application.account_number
+                            ? "******" +
+                              application.account_number.slice(-4)
+                            : null
+
+                };
+
+
+            return res.json({
+
+                application:
+                    masked
+
+            });
+
+        }
+
+        catch (error) {
+
+            console.error(
+                "Admin loan error:",
+                error
+            );
+
+
+            return res.status(500).json({
+
+                error:
+                    "Unable to load application."
+
+            });
+
+        }
+
+    }
+);
+
+
+/* =====================================================
+   ADMIN UPDATE LOAN STATUS
+===================================================== */
+
+app.patch(
+    "/api/admin/loans/:id/status",
+    authenticateAdmin,
+    (req, res) => {
+
+        try {
+
+            const id =
+                Number(
+                    req.params.id
+                );
+
+
+            const status =
+                clean(
+                    req.body.status
+                );
+
+
+            const allowedStatuses = [
+
+                "draft",
+
+                "under_review",
+
+                "approved",
+
+                "rejected"
+
+            ];
+
+
+            if (
+                !Number.isInteger(id)
+            ) {
+
+                return res.status(400).json({
+
+                    error:
+                        "Invalid application ID."
+
+                });
+
+            }
+
+
+            if (
+                !allowedStatuses.includes(
+                    status
+                )
+            ) {
+
+                return res.status(400).json({
+
+                    error:
+                        "Invalid application status."
+
+                });
+
+            }
+
+
+            const result =
+                db.prepare(`
+
+                    UPDATE loan_applications
+
+                    SET
+                        status = ?,
+                        updated_at = ?
+
+                    WHERE id = ?
+
+                `).run(
+
+                    status,
+
+                    now(),
+
+                    id
+
+                );
+
+
+            if (
+                result.changes === 0
+            ) {
+
+                return res.status(404).json({
+
+                    error:
+                        "Application not found."
+
+                });
+
+            }
+
+
+            return res.json({
+
+                message:
+                    "Application status updated.",
+
+                applicationId:
+                    id,
+
+                status
+
+            });
+
+        }
+
+        catch (error) {
+
+            console.error(
+                "Admin status error:",
+                error
+            );
+
+
+            return res.status(500).json({
+
+                error:
+                    "Unable to update application."
+
+            });
+
+        }
+
+    }
+);
+
+
+/* =====================================================
+   ADMIN PAYMENTS
+===================================================== */
+
+app.get(
+    "/api/admin/payments",
+    authenticateAdmin,
+    (req, res) => {
+
+        try {
+
+            const payments =
+                db.prepare(`
+
+                    SELECT
+
+                        p.id,
+
+                        p.reference,
+
+                        p.application_id,
+
+                        p.amount,
+
+                        p.currency,
+
+                        p.status,
+
+                        p.created_at,
+
+                        l.full_name,
+
+                        l.loan_type
+
+                    FROM payment_events p
+
+                    LEFT JOIN loan_applications l
+
+                    ON l.id =
+                       p.application_id
+
+                    ORDER BY
+                        p.id DESC
+
+                `).all();
+
+
+            const total =
+                db.prepare(`
+
+                    SELECT
+
+                        COALESCE(
+                            SUM(amount),
+                            0
+                        ) AS total
+
+                    FROM payment_events
+
+                    WHERE status = 'success'
+
+                `).get().total;
+
+
+            return res.json({
+
+                payments,
+
+                total,
+
+                currency:
+                    "NGN"
+
+            });
+
+        }
+
+        catch (error) {
+
+            console.error(
+                "Admin payments error:",
+                error
+            );
+
+
+            return res.status(500).json({
+
+                error:
+                    "Unable to load payments."
+
+            });
+
+        }
+
+    }
+);
+
+
+/* =====================================================
+   ADMIN USERS
+===================================================== */
+
+app.get(
+    "/api/admin/users",
+    authenticateAdmin,
+    (req, res) => {
+
+        try {
+
+            const users =
+                db.prepare(`
+
+                    SELECT
+
+                        u.id,
+
+                        u.full_name,
+
+                        u.email,
+
+                        u.phone,
+
+                        u.created_at,
+
+                        COUNT(l.id)
+                        AS loan_count
+
+                    FROM users u
+
+                    LEFT JOIN loan_applications l
+
+                    ON l.user_id = u.id
+
+                    GROUP BY u.id
+
+                    ORDER BY
+                        u.id DESC
+
+                `).all();
+
+
+            return res.json({
+
+                users
+
+            });
+
+        }
+
+        catch (error) {
+
+            console.error(
+                "Admin users error:",
+                error
+            );
+
+
+            return res.status(500).json({
+
+                error:
+                    "Unable to load users."
+
+            });
+
+        }
+
+    }
+);
 
 /* =====================================================
    HELPERS
@@ -2040,7 +2925,19 @@ app.get(
     }
 );
 
+/* =====================================================
+   ADMIN FRONTEND
+===================================================== */
 
+app.use(
+    "/admin",
+    express.static(
+        path.join(
+            __dirname,
+            "admin"
+        )
+    )
+);
 /* =====================================================
    STATIC FRONTEND
 ===================================================== */

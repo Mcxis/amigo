@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+>
+
+<title>Amigo Admin Login</title>
+
+<style>
+
+* {
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f4f8f5;
+}
+
+.card {
+    width: min(420px, 92%);
+    background: white;
+    padding: 30px;
+    border-radius: 18px;
+    box-shadow: 0 10px 35px rgba(0,0,0,.08);
+}
+
+h1 {
+    margin-top: 0;
+}
+
+label {
+    display: block;
+    margin-top: 18px;
+    margin-bottom: 7px;
+    font-weight: bold;
+}
+
+input {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #dfe9e2;
+    border-radius: 10px;
+    font-size: 15px;
+}
+
+button {
+    width: 100%;
+    padding: 14px;
+    margin-top: 22px;
+    border: 0;
+    border-radius: 10px;
+    background: #08a63c;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+#error {
+    margin-top: 15px;
+    color: #c62828;
+    text-align: center;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="card">
+
+    <h1>Amigo Admin</h1>
+
+    <p>Sign in to the administration dashboard.</p>
+
+    <label>Email</label>
+
+    <input
+        id="email"
+        type="email"
+        autocomplete="username"
+    >
+
+    <label>Password</label>
+
+    <input
+        id="password"
+        type="password"
+        autocomplete="current-password"
+    >
+
+    <button onclick="login()">
+        Sign in
+    </button>
+
+    <div id="error"></div>
+
+</div>
+
+<script>
+
+async function login() {
+
+    const error =
+        document.getElementById("error");
+
+    error.textContent = "";
+
+    try {
+
+        const response =
+            await fetch(
+                "/api/admin/login",
+                {
+
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type":
+                            "application/json"
+                    },
+
+                    body:
+                        JSON.stringify({
+
+                            email:
+                                document
+                                .getElementById("email")
+                                .value,
+
+                            password:
+                                document
+                                .getElementById("password")
+                                .value
+
+                        })
+
+                }
+            );
+
+
+        const data =
+            await response.json();
+
+
+        if (!response.ok) {
+
+            error.textContent =
+                data.error ||
+                "Login failed.";
+
+            return;
+
+        }
+
+
+        localStorage.setItem(
+            "amigoAdminToken",
+            data.token
+        );
+
+
+        window.location.href =
+            "index.html";
+
+    }
+
+    catch (err) {
+
+        error.textContent =
+            "Unable to connect to server.";
+
+    }
+
+}
+
+</script>
+
+</body>
+
+</html>

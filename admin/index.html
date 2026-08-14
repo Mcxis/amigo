@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+>
+
+<title>Amigo Admin Dashboard</title>
+
+<style>
+
+* {
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    margin: 0;
+    background: #f4f8f5;
+    color: #102217;
+}
+
+header {
+    background: white;
+    padding: 20px;
+    border-bottom: 1px solid #e5ebe6;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+header h2 {
+    margin: 0;
+}
+
+button {
+    border: 0;
+    border-radius: 9px;
+    padding: 10px 15px;
+    cursor: pointer;
+}
+
+.logout {
+    background: #e53935;
+    color: white;
+}
+
+.container {
+    max-width: 1100px;
+    margin: auto;
+    padding: 25px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns:
+        repeat(
+            auto-fit,
+            minmax(190px, 1fr)
+        );
+    gap: 16px;
+}
+
+.card {
+    background: white;
+    padding: 22px;
+    border-radius: 15px;
+    border: 1px solid #e5ebe6;
+}
+
+.card h3 {
+    margin-top: 0;
+}
+
+.number {
+    font-size: 30px;
+    font-weight: bold;
+}
+
+.actions {
+    margin-top: 25px;
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.actions a {
+    text-decoration: none;
+    background: #08a63c;
+    color: white;
+    padding: 13px 18px;
+    border-radius: 10px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+    <h2>Amigo Admin</h2>
+
+    <button
+        class="logout"
+        onclick="logout()"
+    >
+        Log out
+    </button>
+
+</header>
+
+
+<div class="container">
+
+    <h1>Dashboard</h1>
+
+    <div class="grid">
+
+        <div class="card">
+            <h3>Users</h3>
+            <div
+                class="number"
+                id="users"
+            >0</div>
+        </div>
+
+
+        <div class="card">
+            <h3>Applications</h3>
+            <div
+                class="number"
+                id="applications"
+            >0</div>
+        </div>
+
+
+        <div class="card">
+            <h3>Under Review</h3>
+            <div
+                class="number"
+                id="underReview"
+            >0</div>
+        </div>
+
+
+        <div class="card">
+            <h3>Approved</h3>
+            <div
+                class="number"
+                id="approved"
+            >0</div>
+        </div>
+
+
+        <div class="card">
+            <h3>Rejected</h3>
+            <div
+                class="number"
+                id="rejected"
+            >0</div>
+        </div>
+
+
+        <div class="card">
+            <h3>Verification Fees</h3>
+            <div
+                class="number"
+                id="paymentTotal"
+            >
+                ₦0
+            </div>
+        </div>
+
+    </div>
+
+
+    <div class="actions">
+
+        <a href="loans.html">
+            Loan Applications
+        </a>
+
+        <a href="payments.html">
+            Payments
+        </a>
+
+    </div>
+
+</div>
+
+
+<script>
+
+const token =
+    localStorage.getItem(
+        "amigoAdminToken"
+    );
+
+
+if (!token) {
+
+    window.location.href =
+        "login.html";
+
+}
+
+
+async function loadDashboard() {
+
+    try {
+
+        const response =
+            await fetch(
+                "/api/admin/dashboard",
+                {
+
+                    headers: {
+
+                        Authorization:
+                            `Bearer ${token}`
+
+                    }
+
+                }
+            );
+
+
+        if (
+            response.status === 401 ||
+            response.status === 403
+        ) {
+
+            logout();
+
+            return;
+
+        }
+
+
+        const data =
+            await response.json();
+
+
+        document.getElementById(
+            "users"
+        ).textContent =
+            data.users;
+
+
+        document.getElementById(
+            "applications"
+        ).textContent =
+            data.applications;
+
+
+        document.getElementById(
+            "underReview"
+        ).textContent =
+            data.underReview;
+
+
+        document.getElementById(
+            "approved"
+        ).textContent =
+            data.approved;
+
+
+        document.getElementById(
+            "rejected"
+        ).textContent =
+            data.rejected;
+
+
+        document.getElementById(
+            "paymentTotal"
+        ).textContent =
+            "₦" +
+            Number(
+                data.paymentTotal
+            ).toLocaleString();
+
+    }
+
+    catch (error) {
+
+        console.error(error);
+
+    }
+
+}
+
+
+function logout() {
+
+    localStorage.removeItem(
+        "amigoAdminToken"
+    );
+
+    window.location.href =
+        "login.html";
+
+}
+
+
+loadDashboard();
+
+</script>
+
+</body>
+
+</html>
