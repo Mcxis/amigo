@@ -2,217 +2,123 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>Amigo - Repayment Records</title>
-
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amigo — Records</title>
+<link rel="stylesheet" href="styles.css">
 <style>
-
-*{box-sizing:border-box}
-
-body{
-    margin:0;
-    font-family:Arial,sans-serif;
-    background:#f4f8f5;
-    color:#102217;
-}
-
-.sidebar{
-    position:fixed;
-    left:0;
-    top:0;
-    bottom:0;
-    width:245px;
-    background:#fff;
-    border-right:1px solid #e5ebe6;
-    padding:25px 17px;
-}
-
-.logo{
-    font-size:30px;
-    font-weight:800;
-    color:#08a63c;
-    padding:5px 12px 35px;
-}
-
-.logo span{color:#102217}
-
-.nav a{
-    display:block;
-    text-decoration:none;
-    color:#68746c;
-    padding:13px;
-    border-radius:11px;
-    margin:4px 0;
-}
-
-.nav a:hover,
-.nav a.active{
-    background:#eaf8ee;
-    color:#067f2e;
-    font-weight:700;
-}
-
-.main{
-    margin-left:245px;
-    padding:35px 5%;
-}
-
-.card{
-    background:#fff;
-    border:1px solid #e5ebe6;
-    border-radius:20px;
-    padding:60px 25px;
-    text-align:center;
-}
-
-.icon{
-    width:70px;
-    height:70px;
-    border-radius:50%;
-    background:#eaf8ee;
-    color:#067f2e;
-    display:grid;
-    place-items:center;
-    margin:0 auto 18px;
-    font-size:28px;
-}
-
-.card h2{
-    margin-bottom:8px;
-}
-
-.card p{
-    color:#718078;
-    max-width:450px;
-    margin:auto;
-    line-height:1.6;
-}
-
-.subtitle{
-    color:#718078;
-    margin-top:6px;
-    margin-bottom:25px;
-}
-
-.mobile-nav{display:none;}
-
-@media(max-width:750px){
-
-    .sidebar{display:none}
-
-    .main{
-        margin-left:0;
-        padding:25px 15px 90px;
-    }
-
-    .mobile-nav{
-        position:fixed;
-        z-index:20;
-        bottom:0;
-        left:0;
-        right:0;
-        display:flex;
-        justify-content:space-around;
-        background:#fff;
-        border-top:1px solid #dfe9e2;
-        padding:10px 4px;
-    }
-
-    .mobile-nav a{
-        flex:1;
-        text-align:center;
-        text-decoration:none;
-        color:#718078;
-        font-size:12px;
-        padding:3px 0;
-    }
-
-    .mobile-nav a span{
-        display:block;
-        font-size:20px;
-        margin-bottom:2px;
-    }
-
-    .mobile-nav a.active{
-        color:#067f2e;
-        font-weight:700;
-    }
-
-}
-
+.record-list{display:grid;gap:16px}
+.record-card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 8px 24px rgba(16,34,23,.05)}
+.record-top{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}
+.status-pill{display:inline-flex;padding:7px 11px;border-radius:999px;font-size:12px;font-weight:900}
+.status-under_review,.status-draft{background:#fff5d6;color:#8a5a00}
+.status-approved{background:#e8f8ee;color:#087a35}
+.status-rejected{background:#fdeceb;color:#b42318}
+.status-disbursed{background:#e8f8ee;color:#087a35}
+.summary-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:18px}
+.summary-item{background:#f7faf8;border:1px solid #e5ece8;border-radius:14px;padding:14px}
+.summary-label{display:block;color:#6a776f;font-size:12px;margin-bottom:5px}.summary-value{font-weight:900}
+.notice{margin-top:18px;border-radius:16px;padding:16px;font-weight:650}
+.notice.success{background:#e9f8ef;color:#087a35}.notice.danger{background:#fdeceb;color:#a61b14}.notice.info{background:#eef5ff;color:#245a9a}
+@media(max-width:760px){.summary-grid{grid-template-columns:repeat(2,1fr)}.record-top{flex-direction:column}}
 </style>
 </head>
+<body data-protected="true">
+<header class="app-header"><div class="container"><div style="display:flex;justify-content:space-between;align-items:center"><div><a class="brand" href="home.html"><span class="brand-mark">A</span>amigo</a><p class="muted" style="margin:6px 0 0">Application & repayment records</p></div><button class="btn btn-ghost" onclick="logout()">Log out</button></div></div></header>
 
-<body>
-
-<aside class="sidebar">
-
-<div class="logo">
-    amigo<span>.</span>
-</div>
-
-<nav class="nav">
-
-<a href="home.html">
-    ⌂ &nbsp; Home
-</a>
-
-<a href="loans.html">
-    ▣ &nbsp; Loans
-</a>
-
-<a href="records.html" class="active">
-    ↻ &nbsp; Repayment Records
-</a>
-
-<a href="profile.html">
-    ◯ &nbsp; Profile
-</a>
-
-</nav>
-
-</aside>
-
-
-<main class="main">
-
-<h1>
-    Repayment Records
-</h1>
-
-<div class="subtitle">
-    Your repayment history will appear here.
-</div>
-
-
-<div class="card">
-
-<div class="icon">
-    ↻
-</div>
-
-<h2>
-    No repayment records
-</h2>
-
-<p>
-    You don't have any repayment records yet.
-    Your repayment history will appear here
-    after you have an active loan and make a repayment.
-</p>
-
-</div>
-
+<main class="container app-content">
+<div class="section-head"><span class="eyebrow">Your history</span><h1>Application status</h1><p>Track your applications, decisions and next steps.</p></div>
+<div id="recordsMessage" class="message"></div>
+<div id="recordList" class="record-list"><div class="card"><p class="muted">Loading your applications…</p></div></div>
+<div class="card" id="emptyState" style="display:none"><div class="feature-icon">↻</div><h2>No applications yet</h2><p class="muted">Your submitted applications will appear here.</p><a class="btn btn-primary" href="loans.html" style="margin-top:14px">Start a loan application</a></div>
 </main>
 
+<nav class="bottom-nav"><div class="bottom-nav-inner"><a href="home.html"><span class="nav-icon">⌂</span>Home</a><a href="loans.html"><span class="nav-icon">＋</span>Loans</a><a class="active" href="records.html"><span class="nav-icon">↻</span>Records</a><a href="profile.html"><span class="nav-icon">●</span>Profile</a></div></nav>
 
-<div class="mobile-nav">
-<a href="home.html"><span>⌂</span>Home</a>
-<a href="loans.html"><span>▣</span>Loans</a>
-<a href="records.html" class="active"><span>↻</span>Records</a>
-<a href="profile.html"><span>◯</span>Profile</a>
-</div>
+<script src="app.js"></script>
+<script>
+const money = value => new Intl.NumberFormat("en-NG",{style:"currency",currency:"NGN",maximumFractionDigits:0}).format(Number(value||0));
 
+function addDays(date, days){
+  const d=new Date(date);
+  d.setDate(d.getDate()+days);
+  return d;
+}
+function addWorkingDays(date, days){
+  const d=new Date(date);
+  let added=0;
+  while(added<days){
+    d.setDate(d.getDate()+1);
+    const day=d.getDay();
+    if(day!==0 && day!==6) added++;
+  }
+  return d;
+}
+function dateText(date){return new Date(date).toLocaleDateString("en-NG",{day:"numeric",month:"long",year:"numeric"});}
+function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));}
+
+function decisionMessage(app){
+  const updated=app.updated_at || app.created_at;
+  if(app.status==="rejected"){
+    const eligible=addDays(updated,15);
+    const reason=app.rejection_reason ? `<br><span style="display:block;margin-top:8px"><strong>Reason:</strong> ${escapeHtml(app.rejection_reason)}</span>` : "";
+    return {type:"danger",html:`<strong>Application rejected.</strong>${reason}<br>You're welcome to apply again after <strong>${dateText(eligible)}</strong>, subject to Amigo's eligibility requirements.`};
+  }
+  if(app.status==="approved"){
+    const disbursement=addWorkingDays(updated,2);
+    return {type:"success",html:`<strong>Loan approved.</strong><br>Disbursement is expected to take place within <strong>2 working days</strong>, subject to completion of the required process. Expected date: <strong>${dateText(disbursement)}</strong>.`};
+  }
+  if(app.status==="disbursed"){
+    return {type:"success",html:"<strong>Loan disbursed.</strong><br>Your approved loan has been marked as disbursed."};
+  }
+  if(app.status==="under_review"){
+    return {type:"info",html:"<strong>Application under review.</strong><br>Our team is reviewing your application. We'll update this page when a decision is made."};
+  }
+  return {type:"info",html:"<strong>Application received.</strong><br>Your application is being processed. We'll update this page as it progresses."};
+}
+
+function renderApplication(app){
+  const amount=Number(app.requested_amount||0);
+  const months=Number(app.term_months||1);
+  const rate=Number(app.interest_rate||4);
+  const interest=Math.round(amount*(rate/100)*months);
+  const total=amount+interest;
+  const label=(app.status||"draft").replace("_"," ");
+  const notice=decisionMessage(app);
+  return `<article class="record-card">
+    <div class="record-top">
+      <div><span class="eyebrow">${app.loan_type||"Loan"} · Application #AMIGO-${String(app.id).padStart(4,"0")}</span><h2 style="margin:8px 0 4px">${money(amount)}</h2><p class="muted" style="margin:0">Submitted ${dateText(app.created_at)}</p></div>
+      <span class="status-pill status-${app.status}">${label.replace(/\b\w/g,c=>c.toUpperCase())}</span>
+    </div>
+    <div class="summary-grid">
+      <div class="summary-item"><span class="summary-label">Loan amount</span><span class="summary-value">${money(amount)}</span></div>
+      <div class="summary-item"><span class="summary-label">Monthly salary</span><span class="summary-value">${money(app.monthly_income)}</span></div>
+      <div class="summary-item"><span class="summary-label">Term</span><span class="summary-value">${months} month${months===1?"":"s"}</span></div>
+      <div class="summary-item"><span class="summary-label">Interest</span><span class="summary-value">${money(interest)} (${rate}% monthly)</span></div>
+      <div class="summary-item"><span class="summary-label">Total repayment</span><span class="summary-value">${money(total)}</span></div>
+      <div class="summary-item"><span class="summary-label">Payment</span><span class="summary-value">${app.payment_status==="paid"?"Confirmed":"Pending"}</span></div>
+    </div>
+    <div class="notice ${notice.type}">${notice.html}</div>
+  </article>`;
+}
+
+async function loadRecords(){
+  const token=localStorage.getItem("amigo_token");
+  if(!token){location.href="auth.html";return;}
+  try{
+    const response=await fetch("/api/loans?refresh="+Date.now(),{cache:"no-store",headers:{Authorization:"Bearer "+token}});
+    const data=await response.json();
+    if(!response.ok) throw new Error(data.error||"Unable to load applications.");
+    const list=data.applications||[];
+    document.getElementById("recordList").innerHTML=list.length?list.map(renderApplication).join(""):"";
+    document.getElementById("emptyState").style.display=list.length?"none":"block";
+  }catch(error){
+    console.error(error);
+    const el=document.getElementById("recordsMessage");
+    el.textContent=error.message||"Unable to load applications.";
+    el.className="message error show";
+  }
+}
+loadRecords();
+</script>
 </body>
 </html>

@@ -11,88 +11,19 @@
 >
 
 <title>Amigo Admin - Payments</title>
-
-<style>
-
-* {
-    box-sizing: border-box;
-    font-family: Arial, sans-serif;
-}
-
-body {
-    margin: 0;
-    background: #f4f8f5;
-    color: #102217;
-}
-
-header {
-    background: white;
-    padding: 20px;
-    border-bottom: 1px solid #e5ebe6;
-}
-
-.container {
-    max-width: 1100px;
-    margin: auto;
-    padding: 20px;
-}
-
-.total {
-    background: white;
-    padding: 25px;
-    border-radius: 15px;
-    margin-bottom: 20px;
-}
-
-.total strong {
-    font-size: 32px;
-}
-
-.table-wrap {
-    background: white;
-    border-radius: 15px;
-    overflow-x: auto;
-}
-
-table {
-    width: 100%;
-    border-collapse: collapse;
-    min-width: 800px;
-}
-
-th,
-td {
-    padding: 14px;
-    text-align: left;
-    border-bottom: 1px solid #edf1ee;
-}
-
-th {
-    background: #f8faf8;
-}
-
-a {
-    color: #067f2e;
-}
-
-</style>
-
+<link rel="stylesheet" href="admin.css">
 </head>
 
 <body>
 
 <header>
-
-    <strong>
-        Amigo Admin — Payments
-    </strong>
-
-    &nbsp; | &nbsp;
-
-    <a href="index.html">
-        Dashboard
-    </a>
-
+    <strong>Amigo Admin</strong>
+    <nav class="admin-nav">
+        <a href="index.html">Dashboard</a>
+        <a href="loans.html">Applications</a>
+        <a class="active" href="payments.html">Payments</a>
+    </nav>
+    <button class="logout" onclick="logout()">Log out</button>
 </header>
 
 
@@ -202,6 +133,12 @@ async function loadPayments() {
     const data =
         await response.json();
 
+    if (!response.ok) {
+        throw new Error(
+            `${data.error || "Unable to load payments."} Error code: ${data.errorCode || "AMIGO-ADM-500"}`
+        );
+    }
+
 
     document.getElementById(
         "total"
@@ -296,7 +233,15 @@ function escapeHtml(value) {
 }
 
 
-loadPayments();
+loadPayments().catch(function(error) {
+    console.error(error);
+    const message = document.createElement("div");
+    message.style.cssText =
+        "margin:18px 0;padding:14px 16px;border-radius:12px;background:#fff1f0;color:#8a1c13;border:1px solid #f3c7c2;font-weight:700;";
+    message.textContent =
+        "Payments could not be loaded. Error code: AMIGO-ADM-NET-001";
+    document.querySelector(".container").prepend(message);
+});
 
 </script>
 

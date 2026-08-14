@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Amigo — Account</title><link rel="stylesheet" href="styles.css"></head>
+<body>
+<div class="auth-shell">
+  <section class="auth-brand"><div><a class="brand" href="index.html"><span class="brand-mark">A</span>amigo</a><h1>Simple financing starts with a clear application.</h1><p>Apply securely, review your details and keep track of your application from one account.</p></div></section>
+  <section class="auth-panel">
+    <div class="auth-card">
+      <a class="brand" href="index.html" style="margin-bottom:30px"><span class="brand-mark">A</span>amigo</a>
+      <div id="loginBox">
+        <h1 style="margin-bottom:6px">Welcome back</h1><p class="muted">Sign in to continue your application.</p>
+        <label class="form-label">Email or phone</label><input class="input" id="loginIdentifier" autocomplete="username" placeholder="you@example.com">
+        <label class="form-label">Password</label><div class="password-wrap"><input class="input" id="loginPassword" type="password" autocomplete="current-password" placeholder="Your password"><button class="password-toggle" type="button" onclick="togglePassword('loginPassword',this)">Show</button></div>
+        <button class="btn btn-primary btn-block" style="margin-top:20px" id="loginButton" onclick="login()">Log in</button>
+        <p class="muted" style="text-align:center;margin-top:20px">Don't have an account? <button type="button" style="border:0;background:none;color:var(--green-700);font-weight:800" onclick="showRegister()">Create one</button></p>
+      </div>
+      <div id="registerBox" class="hidden">
+        <h1 style="margin-bottom:6px">Create your account</h1><p class="muted">Set up your Amigo account to begin.</p>
+        <label class="form-label">Full name</label><input class="input" id="registerName" autocomplete="name" placeholder="Your full name">
+        <label class="form-label">Email address</label><input class="input" id="registerEmail" type="email" autocomplete="email" placeholder="you@example.com">
+        <label class="form-label">Phone number</label><input class="input" id="registerPhone" type="tel" autocomplete="tel" placeholder="Phone number">
+        <label class="form-label">Password</label><div class="password-wrap"><input class="input" id="registerPassword" type="password" autocomplete="new-password" placeholder="At least 8 characters" oninput="updateStrength(this.value)"><button class="password-toggle" type="button" onclick="togglePassword('registerPassword',this)">Show</button></div>
+        <div class="strength"><span id="strengthBar"></span></div><div class="form-hint" id="strengthText">Use at least 8 characters.</div>
+        <button class="btn btn-primary btn-block" style="margin-top:20px" id="registerButton" onclick="register()">Create account</button>
+        <p class="muted" style="text-align:center;margin-top:20px">Already registered? <button type="button" style="border:0;background:none;color:var(--green-700);font-weight:800" onclick="showLogin()">Log in</button></p>
+      </div>
+      <div id="authMessage" class="message"></div>
+    </div>
+  </section>
+</div>
+<script src="app.js"></script>
+<script>
+function togglePassword(id,btn){const i=document.getElementById(id);i.type=i.type==="password"?"text":"password";btn.textContent=i.type==="password"?"Show":"Hide"}
+function updateStrength(v){const bar=document.getElementById("strengthBar"),txt=document.getElementById("strengthText");let score=0;if(v.length>=8)score++;if(/[A-Z]/.test(v))score++;if(/[0-9]/.test(v))score++;if(/[^A-Za-z0-9]/.test(v))score++;bar.style.width=(score*25)+"%";txt.textContent=score<2?"Weak password":score<4?"Good password":"Strong password"}
+const params=new URLSearchParams(location.search);if(params.get("mode")==="register")showRegister();
+</script>
+</body></html>

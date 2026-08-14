@@ -1,189 +1,110 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Amigo - Login</title>
-
-    <style>
-        * {
-            box-sizing: border-box;
-            font-family: Arial, sans-serif;
-        }
-
-        body {
-            margin: 0;
-            background: #f4f8f5;
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 20px;
-        }
-
-        .container {
-            width: 100%;
-            max-width: 430px;
-            background: white;
-            padding: 30px;
-            border-radius: 18px;
-            box-shadow: 0 10px 35px rgba(0,0,0,0.08);
-        }
-
-        .logo {
-            text-align: center;
-            color: #08a63c;
-            font-size: 30px;
-            font-weight: bold;
-            margin-bottom: 8px;
-        }
-
-        .subtitle {
-            text-align: center;
-            color: #718078;
-            margin-bottom: 28px;
-        }
-
-        h2 {
-            margin-bottom: 20px;
-        }
-
-        input {
-            width: 100%;
-            padding: 14px;
-            margin-bottom: 14px;
-            border: 1px solid #dfe9e2;
-            border-radius: 10px;
-            font-size: 15px;
-        }
-
-        button {
-            width: 100%;
-            padding: 14px;
-            border: none;
-            border-radius: 10px;
-            background: #08a63c;
-            color: white;
-            font-size: 16px;
-            cursor: pointer;
-        }
-
-        button:hover {
-            opacity: 0.9;
-        }
-
-        .switch {
-            text-align: center;
-            margin-top: 20px;
-            color: #666;
-        }
-
-        .switch span {
-            color: #067f2e;
-            font-weight: bold;
-            cursor: pointer;
-        }
-
-        .message {
-            margin-top: 15px;
-            text-align: center;
-            color: #d33;
-        }
-
-        .hidden {
-            display: none;
-        }
-    </style>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amigo — Simple, transparent financing</title>
+<link rel="stylesheet" href="styles.css">
 </head>
-
 <body>
-
-<div class="container">
-
-    <div class="logo">Amigo</div>
-
-    <div class="subtitle">
-        Simple and convenient lending
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="index.html"><span class="brand-mark">A</span>amigo</a>
+    <nav class="nav-links">
+      <a href="#calculator">Calculator</a><a href="#how-it-works">How it works</a><a href="#faq">FAQ</a>
+    </nav>
+    <div class="header-actions">
+      <a class="btn btn-secondary" href="auth.html">Log in</a>
+      <a class="btn btn-primary" href="auth.html?mode=register">Apply for a loan</a>
     </div>
+  </div>
+</header>
 
-    <!-- LOGIN -->
-
-    <div id="loginBox">
-
-        <h2>Welcome back</h2>
-
-        <input
-            type="text"
-            id="loginIdentifier"
-            placeholder="Phone number or email"
-        >
-
-        <input
-            type="password"
-            id="loginPassword"
-            placeholder="Password"
-        >
-
-        <button onclick="login()">
-            Login
-        </button>
-
-        <div class="switch">
-            Don't have an account?
-            <span onclick="showRegister()">Sign up</span>
-        </div>
-
+<main>
+<section class="hero">
+  <div class="container hero-grid">
+    <div>
+      <span class="eyebrow">Clear terms. Simple application.</span>
+      <h1>Financing that is easier to understand.</h1>
+      <p>Amigo gives eligible customers access to financing from <strong>₦5,000 to ₦3,000,000</strong>, with 1–2 month terms and transparent monthly interest.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#calculator">Check your repayment</a>
+        <a class="btn btn-ghost" href="#how-it-works">See how it works</a>
+      </div>
+      <p class="form-hint" style="margin-top:18px">4% monthly interest. Final eligibility and approval are subject to Amigo's applicable assessment and terms.</p>
     </div>
-
-
-    <!-- REGISTER -->
-
-    <div id="registerBox" class="hidden">
-
-        <h2>Create account</h2>
-
-        <input
-            type="text"
-            id="registerName"
-            placeholder="Full name"
-        >
-
-        <input
-            type="email"
-            id="registerEmail"
-            placeholder="Email address"
-        >
-
-        <input
-            type="text"
-            id="registerPhone"
-            placeholder="Phone number"
-        >
-
-        <input
-            type="password"
-            id="registerPassword"
-            placeholder="Password (minimum 8 characters)"
-        >
-
-        <button onclick="register()">
-            Create account
-        </button>
-
-        <div class="switch">
-            Already have an account?
-            <span onclick="showLogin()">Login</span>
-        </div>
-
+    <div class="hero-card" id="calculator">
+      <div class="eyebrow">Repayment calculator</div>
+      <div class="amount-display" id="calcAmountLabel">₦500,000</div>
+      <input id="calcAmount" class="range" type="range" min="5000" max="3000000" step="5000" value="500000" aria-label="Loan amount">
+      <div style="display:flex;justify-content:space-between;font-size:13px" class="muted"><span>₦5,000</span><span>₦3,000,000</span></div>
+      <label class="form-label">Term</label>
+      <select id="calcTerm" class="select"><option value="1">1 month</option><option value="2" selected>2 months</option></select>
+      <div class="calc-row"><span class="muted">Monthly interest</span><strong>4%</strong></div>
+      <div class="calc-row"><span class="muted">Interest</span><strong id="calcInterest">₦40,000</strong></div>
+      <div class="calc-row"><span class="muted">Total repayment</span><strong id="calcTotal">₦540,000</strong></div>
+      <a class="btn btn-primary btn-block" style="margin-top:18px" href="auth.html?mode=register">Start an application</a>
+      <p class="form-hint">Calculator is illustrative. Your final agreement will state the applicable amount, interest, fees and repayment dates.</p>
     </div>
+  </div>
+</section>
 
+<section class="section" id="how-it-works">
+  <div class="container">
+    <div class="section-head"><h2>A straightforward application journey.</h2><p>We keep each stage visible so you know what happens next.</p></div>
+    <div class="steps">
+      <div class="step-card"><div class="step-number">01 / APPLY</div><h3>Tell us what you need</h3><p>Choose your loan type, amount and term, then provide the requested information.</p></div>
+      <div class="step-card"><div class="step-number">02 / VERIFY</div><h3>Review your details</h3><p>Check your application and acknowledge the applicable terms before submission.</p></div>
+      <div class="step-card"><div class="step-number">03 / REVIEW</div><h3>Application assessment</h3><p>Your application moves through verification and review. Status updates remain visible in your account.</p></div>
+      <div class="step-card"><div class="step-number">04 / DECISION</div><h3>Decision & next steps</h3><p>If approved, you can see the next step toward agreement and disbursement.</p></div>
+    </div>
+  </div>
+</section>
 
-    <div id="authMessage" class="message"></div>
+<section class="section">
+  <div class="container">
+    <div class="section-head"><h2>Built around clarity.</h2><p>No inflated claims. No invented testimonials. Just the information you need to make an informed decision.</p></div>
+    <div class="grid-3">
+      <div class="feature-card"><div class="feature-icon">₦</div><h3>Transparent figures</h3><p>See interest and estimated total repayment before you apply.</p></div>
+      <div class="feature-card"><div class="feature-icon">✓</div><h3>Guided application</h3><p>A step-by-step flow makes it easier to review information before submitting.</p></div>
+      <div class="feature-card"><div class="feature-icon">↗</div><h3>Visible progress</h3><p>Track your application as it moves through the review process.</p></div>
+    </div>
+  </div>
+</section>
 
-</div>
+<section class="section" id="eligibility">
+  <div class="container">
+    <div class="terms-strip">
+      <strong>Before you apply</strong>
+      <p>Have your personal, financial and bank information available. Eligibility, applicable fees, repayment dates and other conditions will be set out in the relevant loan terms and agreement.</p>
+    </div>
+  </div>
+</section>
 
+<section class="section" id="faq">
+  <div class="container">
+    <div class="section-head"><h2>Frequently asked questions.</h2></div>
+    <div class="faq-grid">
+      <details class="faq-card"><summary>How much can I apply for?</summary><p>Amigo's stated range is ₦5,000 to ₦3,000,000. The amount you may qualify for can depend on the applicable assessment.</p></details>
+      <details class="faq-card"><summary>What are the terms?</summary><p>Available terms shown by Amigo are 1 or 2 months, with 4% monthly interest. The final agreement should be reviewed before acceptance.</p></details>
+      <details class="faq-card"><summary>Is the calculator the final amount?</summary><p>No. It is an estimate based on the displayed amount and term. Any applicable fees and the final repayment schedule should be stated in your agreement.</p></details>
+      <details class="faq-card"><summary>How do I get support?</summary><p>Use the support/contact information provided by Amigo before submitting sensitive information or making a payment.</p></details>
+    </div>
+  </div>
+</section>
+</main>
 
-<script src="app.js"></script>
-
+<footer class="footer">
+  <div class="container footer-grid">
+    <div><a class="brand" href="index.html"><span class="brand-mark">A</span>amigo</a><p>Simple, transparent access to financing.</p><small>Information on this website is not a guarantee of approval or disbursement.</small></div>
+    <div class="footer-links"><strong>Product</strong><a href="#calculator">Calculator</a><a href="#how-it-works">How it works</a><a href="auth.html">Customer login</a></div>
+    <div class="footer-links"><strong>Information</strong><a href="#faq">FAQ</a><a href="#">Privacy Policy</a><a href="#">Terms & Conditions</a></div>
+  </div>
+</footer>
+<script>
+const money=n=>new Intl.NumberFormat("en-NG",{style:"currency",currency:"NGN",maximumFractionDigits:0}).format(n);
+const amount=document.getElementById("calcAmount"), term=document.getElementById("calcTerm");
+function updateCalc(){const a=Number(amount.value),t=Number(term.value),interest=a*.04*t,total=a+interest;document.getElementById("calcAmountLabel").textContent=money(a);document.getElementById("calcInterest").textContent=money(interest);document.getElementById("calcTotal").textContent=money(total)}
+amount.addEventListener("input",updateCalc);term.addEventListener("change",updateCalc);updateCalc();
+</script>
 </body>
 </html>

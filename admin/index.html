@@ -11,106 +11,19 @@
 >
 
 <title>Amigo Admin Dashboard</title>
-
-<style>
-
-* {
-    box-sizing: border-box;
-    font-family: Arial, sans-serif;
-}
-
-body {
-    margin: 0;
-    background: #f4f8f5;
-    color: #102217;
-}
-
-header {
-    background: white;
-    padding: 20px;
-    border-bottom: 1px solid #e5ebe6;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-
-header h2 {
-    margin: 0;
-}
-
-button {
-    border: 0;
-    border-radius: 9px;
-    padding: 10px 15px;
-    cursor: pointer;
-}
-
-.logout {
-    background: #e53935;
-    color: white;
-}
-
-.container {
-    max-width: 1100px;
-    margin: auto;
-    padding: 25px;
-}
-
-.grid {
-    display: grid;
-    grid-template-columns:
-        repeat(
-            auto-fit,
-            minmax(190px, 1fr)
-        );
-    gap: 16px;
-}
-
-.card {
-    background: white;
-    padding: 22px;
-    border-radius: 15px;
-    border: 1px solid #e5ebe6;
-}
-
-.card h3 {
-    margin-top: 0;
-}
-
-.number {
-    font-size: 30px;
-    font-weight: bold;
-}
-
-.actions {
-    margin-top: 25px;
-    display: flex;
-    gap: 12px;
-    flex-wrap: wrap;
-}
-
-.actions a {
-    text-decoration: none;
-    background: #08a63c;
-    color: white;
-    padding: 13px 18px;
-    border-radius: 10px;
-}
-
-</style>
-
+<link rel="stylesheet" href="admin.css">
 </head>
 
 <body>
 
 <header>
-
     <h2>Amigo Admin</h2>
-
-    <button
-        class="logout"
-        onclick="logout()"
-    >
+    <nav class="admin-nav">
+        <a class="active" href="index.html">Dashboard</a>
+        <a href="loans.html">Applications</a>
+        <a href="payments.html">Payments</a>
+    </nav>
+    <button class="logout" onclick="logout()">
         Log out
     </button>
 
@@ -247,6 +160,12 @@ async function loadDashboard() {
         const data =
             await response.json();
 
+        if (!response.ok) {
+            throw new Error(
+                `${data.error || "Unable to load dashboard."} Error code: ${data.errorCode || "AMIGO-ADM-500"}`
+            );
+        }
+
 
         document.getElementById(
             "users"
@@ -289,9 +208,14 @@ async function loadDashboard() {
     }
 
     catch (error) {
-
         console.error(error);
 
+        const message = document.createElement("div");
+        message.style.cssText =
+            "margin-top:18px;padding:14px 16px;border-radius:12px;background:#fff1f0;color:#8a1c13;border:1px solid #f3c7c2;font-weight:700;";
+        message.textContent =
+            "Dashboard could not be loaded. Error code: AMIGO-ADM-NET-001";
+        document.querySelector(".container").appendChild(message);
     }
 
 }

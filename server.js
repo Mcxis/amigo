@@ -43,6 +43,13 @@ if (!PAYSTACK_SECRET_KEY) {
 
 }
 
+if (!process.env.ADMIN_EMAIL || !process.env.ADMIN_PASSWORD) {
+
+    console.error("Missing ADMIN_EMAIL or ADMIN_PASSWORD in environment.");
+    process.exit(1);
+
+}
+
 
 /* =====================================================
    DATABASE
@@ -177,6 +184,42 @@ CREATE TABLE IF NOT EXISTS payment_events (
 `);
 
 /* =====================================================
+   LOAN TERM / INTEREST MIGRATION
+===================================================== */
+
+try {
+    const columns = db.prepare("PRAGMA table_info(loan_applications)").all();
+    const names = new Set(columns.map(column => column.name));
+
+    if (!names.has("term_months")) {
+        db.exec("ALTER TABLE loan_applications ADD COLUMN term_months INTEGER NOT NULL DEFAULT 1");
+    }
+
+    if (!names.has("interest_rate")) {
+        db.exec("ALTER TABLE loan_applications ADD COLUMN interest_rate REAL NOT NULL DEFAULT 4");
+    }
+
+    if (!names.has("rejection_reason")) {
+        db.exec("ALTER TABLE loan_applications ADD COLUMN rejection_reason TEXT");
+    }
+}
+catch (error) {
+    console.error("Loan schema migration error:", error);
+    process.exit(1);
+}
+
+const MONTHLY_INTEREST_RATE = 0.04;
+const ALLOWED_LOAN_TERMS = [1, 2];
+
+function calculateLoanTerms(amount, months) {
+    const interest = Math.round(amount * MONTHLY_INTEREST_RATE * months);
+    return {
+        interest,
+        totalRepayment: amount + interest
+    };
+}
+
+/* =====================================================
    SECURITY
 ===================================================== */
 
@@ -199,7 +242,12 @@ app.use(
 
 app.use(
     express.json({
-        limit: "100kb"
+        limit: "100kb",
+        verify: (req, res, buf) => {
+            if (req.originalUrl === "/api/paystack/webhook") {
+                req.rawBody = Buffer.from(buf);
+            }
+        }
     })
 );
 
@@ -262,11 +310,9 @@ const paymentLimiter =
    be stored in your .env file.
 */
 
-const ADMIN_EMAIL =
-    process.env.ADMIN_EMAIL || "admin@amigo.test";
+const ADMIN_EMAIL = process.env.ADMIN_EMAIL;
 
-const ADMIN_PASSWORD =
-    process.env.ADMIN_PASSWORD || "ChangeMe123!";
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
 
 
 /* =====================================================
@@ -402,12 +448,6 @@ app.post(
                 });
 
             }
-console.log("ADMIN LOGIN DEBUG:", {
-    receivedEmail: email,
-    expectedEmail: ADMIN_EMAIL.toLowerCase(),
-    passwordLength: password.length,
-    expectedPasswordLength: ADMIN_PASSWORD.length
-});
 
             if (
                 email !==
@@ -741,6 +781,7 @@ app.get(
                         l.payment_status,
 
                         l.status,
+                        l.rejection_reason,
                         l.created_at,
                         l.updated_at,
 
@@ -761,7 +802,9 @@ app.get(
                 return res.status(404).json({
 
                     error:
-                        "Application not found."
+                        "Application not found.",
+                    errorCode:
+                        "AMIGO-BANK-404"
 
                 });
 
@@ -850,6 +893,9 @@ app.patch(
                     req.body.status
                 );
 
+            const rejectionReason =
+                clean(req.body.rejection_reason || "");
+
 
             const allowedStatuses = [
 
@@ -887,12 +933,41 @@ app.patch(
                 return res.status(400).json({
 
                     error:
-                        "Invalid application status."
+                        "Invalid application status.",
+                    errorCode:
+                        "AMIGO-ADM-STATUS-400"
 
                 });
 
             }
 
+            if (status === "rejected" && !rejectionReason) {
+                return res.status(400).json({
+                    error: "A rejection reason is required.",
+                    errorCode: "AMIGO-ADM-REJECT-001"
+                });
+            }
+
+            const existing = db.prepare(`
+                SELECT status, payment_status
+                FROM loan_applications
+                WHERE id = ?
+            `).get(id);
+
+            if (!existing) {
+                return res.status(404).json({
+                    error: "Application not found.",
+                    errorCode: "AMIGO-ADM-STATUS-404"
+                });
+            }
+
+            if (status === "approved" && existing.payment_status !== "paid") {
+                return res.status(402).json({
+                    error: "Verification payment has not been confirmed yet.",
+                    errorCode: "AMIGO-ADM-APPROVE-402",
+                    paymentStatus: existing.payment_status || "pending"
+                });
+            }
 
             const result =
                 db.prepare(`
@@ -901,6 +976,7 @@ app.patch(
 
                     SET
                         status = ?,
+                        rejection_reason = ?,
                         updated_at = ?
 
                     WHERE id = ?
@@ -908,7 +984,7 @@ app.patch(
                 `).run(
 
                     status,
-
+                    status === "rejected" ? rejectionReason : null,
                     now(),
 
                     id
@@ -938,7 +1014,10 @@ app.patch(
                 applicationId:
                     id,
 
-                status
+                status,
+
+                rejectionReason:
+                    status === "rejected" ? rejectionReason : null
 
             });
 
@@ -1391,7 +1470,9 @@ app.post(
                 return res.status(400).json({
 
                     error:
-                        "All fields are required."
+                        "All fields are required.",
+                    errorCode:
+                        "AMIGO-REG-400"
 
                 });
 
@@ -1403,7 +1484,9 @@ app.post(
                 return res.status(400).json({
 
                     error:
-                        "Invalid email address."
+                        "Invalid email address.",
+                    errorCode:
+                        "AMIGO-REG-401"
 
                 });
 
@@ -1415,7 +1498,9 @@ app.post(
                 return res.status(400).json({
 
                     error:
-                        "Invalid phone number."
+                        "Invalid phone number.",
+                    errorCode:
+                        "AMIGO-REG-402"
 
                 });
 
@@ -1427,7 +1512,9 @@ app.post(
                 return res.status(400).json({
 
                     error:
-                        "Password must be at least 8 characters."
+                        "Password must be at least 8 characters.",
+                    errorCode:
+                        "AMIGO-REG-403"
 
                 });
 
@@ -1453,7 +1540,9 @@ app.post(
                 return res.status(409).json({
 
                     error:
-                        "An account with that email or phone already exists."
+                        "An account with that email or phone already exists.",
+                    errorCode:
+                        "AMIGO-REG-409"
 
                 });
 
@@ -1586,7 +1675,9 @@ app.post(
                 return res.status(400).json({
 
                     error:
-                        "Phone/email and password are required."
+                        "Phone/email and password are required.",
+                    errorCode:
+                        "AMIGO-AUTH-400"
 
                 });
 
@@ -1615,7 +1706,9 @@ app.post(
                 return res.status(401).json({
 
                     error:
-                        "Invalid login details."
+                        "Invalid login details.",
+                    errorCode:
+                        "AMIGO-AUTH-401"
 
                 });
 
@@ -1637,7 +1730,9 @@ app.post(
                 return res.status(401).json({
 
                     error:
-                        "Invalid login details."
+                        "Invalid login details.",
+                    errorCode:
+                        "AMIGO-AUTH-401"
 
                 });
 
@@ -1682,7 +1777,9 @@ app.post(
             res.status(500).json({
 
                 error:
-                    "Login failed."
+                    "Login failed.",
+                errorCode:
+                    "AMIGO-AUTH-500"
 
             });
 
@@ -1810,6 +1907,11 @@ app.post(
                     req.body.monthlyIncome
                 );
 
+            const termMonths =
+                Number(
+                    req.body.termMonths
+                );
+
             const maritalStatus =
                 clean(
                     req.body.maritalStatus
@@ -1836,7 +1938,9 @@ app.post(
                 return res.status(400).json({
 
                     error:
-                        "Invalid loan type."
+                        "Invalid loan type.",
+                    errorCode:
+                        "AMIGO-APP-400"
 
                 });
 
@@ -1855,12 +1959,28 @@ app.post(
                 return res.status(400).json({
 
                     error:
-                        "Required information is missing."
+                        "Required information is missing.",
+                    errorCode:
+                        "AMIGO-APP-401"
 
                 });
 
             }
 
+
+            if (!/^\d{11}$/.test(bvn)) {
+                return res.status(400).json({
+                    error: "BVN is required and must contain exactly 11 digits.",
+                    errorCode: "AMIGO-VAL-IDENTITY-001"
+                });
+            }
+
+            if (!/^\d{11}$/.test(nin)) {
+                return res.status(400).json({
+                    error: "NIN is required and must contain exactly 11 digits.",
+                    errorCode: "AMIGO-VAL-IDENTITY-002"
+                });
+            }
 
             if (
                 !validAmount(
@@ -1871,7 +1991,9 @@ app.post(
                 return res.status(400).json({
 
                     error:
-                        "Invalid requested amount."
+                        "Invalid requested amount.",
+                    errorCode:
+                        "AMIGO-APP-402"
 
                 });
 
@@ -1888,22 +2010,36 @@ app.post(
                 return res.status(400).json({
 
                     error:
-                        "Invalid monthly income."
+                        "Invalid monthly income.",
+                    errorCode:
+                        "AMIGO-APP-403"
 
                 });
 
             }
 
+            if (!ALLOWED_LOAN_TERMS.includes(termMonths)) {
+                return res.status(400).json({
+                    error: "Loan term must be 1 or 2 months.",
+                    errorCode: "AMIGO-APP-404"
+                });
+            }
+
 
             /*
-              Prototype calculation only.
+              Interest is calculated server-side at 4% per month.
             */
+
+            const loanTerms =
+                calculateLoanTerms(
+                    requestedAmount,
+                    termMonths
+                );
 
             const preApprovedAmount =
                 Math.floor(
                     requestedAmount * 0.50
                 );
-
 
             const result =
                 db.prepare(`
@@ -1915,6 +2051,8 @@ app.post(
                         requested_amount,
                         preapproved_amount,
                         monthly_income,
+                        term_months,
+                        interest_rate,
                         marital_status,
                         children,
                         purpose,
@@ -1928,7 +2066,7 @@ app.post(
                     )
 
                     VALUES
-                    (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 
                 `).run(
 
@@ -1941,6 +2079,10 @@ app.post(
                     preApprovedAmount,
 
                     monthlyIncome,
+
+                    termMonths,
+
+                    4,
 
                     maritalStatus,
 
@@ -1972,6 +2114,17 @@ app.post(
 
                 preApprovedAmount,
 
+                termMonths,
+
+                interestRate:
+                    4,
+
+                interest:
+                    loanTerms.interest,
+
+                totalRepayment:
+                    loanTerms.totalRepayment,
+
                 status:
                     "draft"
 
@@ -1986,7 +2139,9 @@ app.post(
             res.status(500).json({
 
                 error:
-                    "Unable to create loan application."
+                    "Unable to create loan application.",
+                errorCode:
+                    "AMIGO-APP-500"
 
             });
 
@@ -2037,7 +2192,9 @@ app.post(
                 return res.status(400).json({
 
                     error:
-                        "Invalid application."
+                        "Invalid application.",
+                    errorCode:
+                        "AMIGO-BANK-400"
 
                 });
 
@@ -2053,7 +2210,9 @@ app.post(
                 return res.status(400).json({
 
                     error:
-                        "Bank details are required."
+                        "Bank details are required.",
+                    errorCode:
+                        "AMIGO-BANK-401"
 
                 });
 
@@ -2069,7 +2228,9 @@ app.post(
                 return res.status(400).json({
 
                     error:
-                        "Account number must contain 10 digits."
+                        "Account number must contain 10 digits.",
+                    errorCode:
+                        "AMIGO-BANK-402"
 
                 });
 
@@ -2154,7 +2315,9 @@ app.post(
             res.status(500).json({
 
                 error:
-                    "Unable to save bank details."
+                    "Unable to save bank details.",
+                errorCode:
+                    "AMIGO-BANK-500"
 
             });
 
@@ -2226,7 +2389,9 @@ app.post(
                 return res.status(400).json({
 
                     error:
-                        "Verification fee has already been paid."
+                        "Verification fee has already been paid.",
+                    errorCode:
+                        "AMIGO-PAY-409"
 
                 });
 
@@ -2242,7 +2407,9 @@ app.post(
                 return res.status(400).json({
 
                     error:
-                        "Complete your bank details first."
+                        "Complete your bank details first.",
+                    errorCode:
+                        "AMIGO-PAY-400"
 
                 });
 
@@ -2348,7 +2515,9 @@ app.post(
             res.status(502).json({
 
                 error:
-                    "Unable to initialize payment."
+                    "Unable to initialize payment.",
+                errorCode:
+                    "AMIGO-PAY-502"
 
             });
 
@@ -2466,6 +2635,7 @@ app.get(
                         WHERE id = ?
 
                         AND user_id = ?
+                        AND status NOT IN ('approved', 'rejected')
 
                     `).run(
 
@@ -2592,13 +2762,15 @@ app.post(
             }
 
 
+            const rawBody = req.rawBody || req.body;
+
             const hash =
                 crypto
                     .createHmac(
                         "sha512",
                         PAYSTACK_SECRET_KEY
                     )
-                    .update(req.body)
+                    .update(rawBody)
                     .digest("hex");
 
 
@@ -2639,9 +2811,7 @@ app.post(
 
             const event =
                 JSON.parse(
-                    req.body.toString(
-                        "utf8"
-                    )
+                    rawBody.toString("utf8")
                 );
 
 
@@ -2702,6 +2872,7 @@ app.post(
                                     updated_at = ?
 
                                 WHERE id = ?
+                                AND status NOT IN ('approved', 'rejected')
 
                             `).run(
 
@@ -2799,6 +2970,8 @@ app.get(
                         requested_amount,
                         preapproved_amount,
                         monthly_income,
+                        term_months,
+                        interest_rate,
                         marital_status,
                         children,
                         purpose,
@@ -2809,6 +2982,7 @@ app.get(
                         account_name,
                         payment_status,
                         status,
+                        rejection_reason,
                         created_at,
                         updated_at
 
@@ -2885,6 +3059,9 @@ app.get(
                         loan_type,
                         requested_amount,
                         preapproved_amount,
+                        monthly_income,
+                        term_months,
+                        interest_rate,
                         payment_status,
                         status,
                         created_at,

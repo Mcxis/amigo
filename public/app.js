@@ -8,6 +8,28 @@
 ===================================================== */
 
 const API = "/api";
+const ERROR_MESSAGES = {
+    "AMIGO-AUTH-400": "Please enter your email/phone and password.",
+    "AMIGO-AUTH-401": "The email/phone or password is incorrect.",
+    "AMIGO-AUTH-500": "We could not complete sign in right now.",
+    "AMIGO-REG-400": "Please complete all required registration fields.",
+    "AMIGO-REG-409": "An account with that email or phone already exists.",
+    "AMIGO-REG-500": "We could not create your account right now."
+};
+
+function errorText(data, fallbackCode = "AMIGO-SYS-500", fallbackMessage = "Something went wrong.") {
+    const code = data && (data.errorCode || data.code) ? (data.errorCode || data.code) : fallbackCode;
+    const message = data && data.error ? data.error : (ERROR_MESSAGES[code] || fallbackMessage);
+    return `${message} Error code: ${code}`;
+}
+
+function showAuthError(message) {
+    const el = document.getElementById("authMessage");
+    if (!el) return;
+    el.textContent = message;
+    el.className = "message error show";
+}
+
 
 
 /* =====================================================
@@ -52,7 +74,7 @@ function requireLogin() {
 
     if (!token) {
 
-        window.location.href = "index.html";
+        window.location.href = "auth.html";
 
         return false;
 
@@ -71,7 +93,7 @@ function logout() {
 
     clearSession();
 
-    window.location.href = "index.html";
+    window.location.href = "auth.html";
 
 }
 
@@ -131,101 +153,54 @@ function showLogin() {
 ===================================================== */
 
 async function login() {
+    const button = document.getElementById("loginButton");
+    const identifierEl = document.getElementById("loginIdentifier");
+    const passwordEl = document.getElementById("loginPassword");
+    if (!identifierEl || !passwordEl) return;
 
-    const identifier =
-        document
-            .getElementById("loginIdentifier")
-            .value
-            .trim();
+    const identifier = identifierEl.value.trim();
+    const password = passwordEl.value;
+    showAuthError("");
 
-    const password =
-        document
-            .getElementById("loginPassword")
-            .value;
-
-    const message =
-        document.getElementById("authMessage");
-
-
-    message.textContent = "";
-
-
-    if (!identifier || !password) {
-
-        message.textContent =
-            "Enter your login details.";
-
-        return;
-
+    if (!identifier) {
+        showAuthError("Please enter your email or phone. Error code: AMIGO-AUTH-001");
+        identifierEl.focus(); return;
+    }
+    if (!password) {
+        showAuthError("Please enter your password. Error code: AMIGO-AUTH-002");
+        passwordEl.focus(); return;
     }
 
+    if (button) {
+        button.disabled = true;
+        button.innerHTML = '<span class="loader"></span>Signing in…';
+    }
 
     try {
-
-        const response =
-            await fetch(
-                `${API}/auth/login`,
-                {
-
-                    method: "POST",
-
-                    headers: {
-                        "Content-Type":
-                            "application/json"
-                    },
-
-                    body:
-                        JSON.stringify({
-                            identifier,
-                            password
-                        })
-
-                }
-            );
-
-
-        const data =
-            await response.json();
-
+        const response = await fetch(`${API}/auth/login`, {
+            method: "POST",
+            headers: {"Content-Type":"application/json"},
+            body: JSON.stringify({identifier, password})
+        });
+        const data = await response.json().catch(() => ({}));
 
         if (!response.ok) {
-
-            message.textContent =
-                data.error ||
-                "Login failed.";
-
+            showAuthError(errorText(data, response.status === 401 ? "AMIGO-AUTH-401" : "AMIGO-AUTH-500", "Login failed."));
             return;
-
         }
-
 
         setToken(data.token);
-
-
-        if (data.user) {
-
-            localStorage.setItem(
-                "amigo_user",
-                JSON.stringify(data.user)
-            );
-
-        }
-
-
-        window.location.href =
-            "home.html";
-
-    }
-
-    catch (error) {
-
+        if (data.user) localStorage.setItem("amigo_user", JSON.stringify(data.user));
+        window.location.href = "home.html";
+    } catch (error) {
         console.error(error);
-
-        message.textContent =
-            "Unable to connect to server.";
-
+        showAuthError("We could not connect to the server. Error code: AMIGO-AUTH-503");
+    } finally {
+        if (button) {
+            button.disabled = false;
+            button.textContent = "Log in";
+        }
     }
-
 }
 
 
@@ -234,123 +209,54 @@ async function login() {
 ===================================================== */
 
 async function register() {
+    const button = document.getElementById("registerButton");
+    const fullNameEl = document.getElementById("registerName");
+    const emailEl = document.getElementById("registerEmail");
+    const phoneEl = document.getElementById("registerPhone");
+    const passwordEl = document.getElementById("registerPassword");
 
-    const fullName =
-        document
-            .getElementById("registerName")
-            .value
-            .trim();
+    const fullName = fullNameEl.value.trim();
+    const email = emailEl.value.trim();
+    const phone = phoneEl.value.trim();
+    const password = passwordEl.value;
+    showAuthError("");
 
-    const email =
-        document
-            .getElementById("registerEmail")
-            .value
-            .trim();
+    if (!fullName) { showAuthError("Please enter your full name. Error code: AMIGO-REG-001"); fullNameEl.focus(); return; }
+    if (!email) { showAuthError("Please enter your email address. Error code: AMIGO-REG-002"); emailEl.focus(); return; }
+    if (!phone) { showAuthError("Please enter your phone number. Error code: AMIGO-REG-003"); phoneEl.focus(); return; }
+    if (!password) { showAuthError("Please enter a password. Error code: AMIGO-REG-004"); passwordEl.focus(); return; }
+    if (password.length < 8) { showAuthError("Password must be at least 8 characters. Error code: AMIGO-REG-005"); passwordEl.focus(); return; }
 
-    const phone =
-        document
-            .getElementById("registerPhone")
-            .value
-            .trim();
-
-    const password =
-        document
-            .getElementById("registerPassword")
-            .value;
-
-
-    const message =
-        document.getElementById("authMessage");
-
-
-    message.textContent = "";
-
-
-    if (
-        !fullName ||
-        !email ||
-        !phone ||
-        !password
-    ) {
-
-        message.textContent =
-            "Complete all fields.";
-
-        return;
-
+    if (button) {
+        button.disabled = true;
+        button.innerHTML = '<span class="loader"></span>Creating account…';
     }
-
 
     try {
-
-        const response =
-            await fetch(
-                `${API}/auth/register`,
-                {
-
-                    method: "POST",
-
-                    headers: {
-                        "Content-Type":
-                            "application/json"
-                    },
-
-                    body:
-                        JSON.stringify({
-
-                            fullName,
-                            email,
-                            phone,
-                            password
-
-                        })
-
-                }
-            );
-
-
-        const data =
-            await response.json();
-
+        const response = await fetch(`${API}/auth/register`, {
+            method:"POST",
+            headers:{"Content-Type":"application/json"},
+            body:JSON.stringify({fullName,email,phone,password})
+        });
+        const data = await response.json().catch(() => ({}));
 
         if (!response.ok) {
-
-            message.textContent =
-                data.error ||
-                "Registration failed.";
-
+            showAuthError(errorText(data, response.status === 409 ? "AMIGO-REG-409" : "AMIGO-REG-500", "Registration failed."));
             return;
-
         }
-
 
         setToken(data.token);
-
-
-        if (data.user) {
-
-            localStorage.setItem(
-                "amigo_user",
-                JSON.stringify(data.user)
-            );
-
-        }
-
-
-        window.location.href =
-            "home.html";
-
-    }
-
-    catch (error) {
-
+        if (data.user) localStorage.setItem("amigo_user", JSON.stringify(data.user));
+        window.location.href = "home.html";
+    } catch (error) {
         console.error(error);
-
-        message.textContent =
-            "Unable to connect to server.";
-
+        showAuthError("We could not connect to the server. Error code: AMIGO-REG-503");
+    } finally {
+        if (button) {
+            button.disabled = false;
+            button.textContent = "Create account";
+        }
     }
-
 }
 
 

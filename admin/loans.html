@@ -1,382 +1,79 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-
 <head>
-
-<meta charset="UTF-8">
-
-<meta
-    name="viewport"
-    content="width=device-width, initial-scale=1.0"
->
-
-<title>Amigo Admin - Loans</title>
-
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amigo Admin — Applications</title><link rel="stylesheet" href="admin.css">
 <style>
-
-* {
-    box-sizing: border-box;
-    font-family: Arial, sans-serif;
-}
-
-body {
-    margin: 0;
-    background: #f4f8f5;
-    color: #102217;
-}
-
-header {
-    background: white;
-    padding: 20px;
-    border-bottom: 1px solid #e5ebe6;
-}
-
-.container {
-    max-width: 1200px;
-    margin: auto;
-    padding: 20px;
-}
-
-.table-wrap {
-    background: white;
-    border-radius: 15px;
-    overflow-x: auto;
-    border: 1px solid #e5ebe6;
-}
-
-table {
-    width: 100%;
-    border-collapse: collapse;
-    min-width: 850px;
-}
-
-th,
-td {
-    padding: 14px;
-    text-align: left;
-    border-bottom: 1px solid #edf1ee;
-}
-
-th {
-    background: #f8faf8;
-}
-
-select {
-    padding: 8px;
-    border-radius: 8px;
-    border: 1px solid #dfe9e2;
-}
-
-a {
-    color: #067f2e;
-}
-
+.detail{margin-top:22px;background:#fff;border:1px solid #e3ebe6;border-radius:20px;padding:22px;display:none}
+.detail.show{display:block}.detail-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.kpi{border:1px solid #e3ebe6;border-radius:14px;padding:15px;background:#fbfdfb}.kpi span{display:block;color:#68766e;font-size:12px}.kpi strong{display:block;margin-top:5px;font-size:18px}
+.decision{margin-top:18px;padding:18px;border-radius:16px;background:#f5f8f6}.decision select,.decision textarea{width:100%;padding:11px;border:1px solid #d9e3dd;border-radius:10px;margin-top:7px}
+.decision-actions{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}.btn{border:0;border-radius:10px;padding:11px 16px;font-weight:800;cursor:pointer}.approve{background:#0b9a45;color:#fff}.reject{background:#fff0ee;color:#b42318}.ghost{background:#fff;border:1px solid #d9e3dd}
+.status{display:inline-flex;padding:5px 9px;border-radius:999px;background:#e9f8ef;color:#087a35;font-weight:800;font-size:12px}
+@media(max-width:850px){.detail-grid{grid-template-columns:repeat(2,1fr)}}@media(max-width:560px){.detail-grid{grid-template-columns:1fr}}
 </style>
-
 </head>
-
 <body>
-
-<header>
-
-    <strong>Amigo Admin — Loans</strong>
-
-    &nbsp; | &nbsp;
-
-    <a href="index.html">
-        Dashboard
-    </a>
-
-</header>
-
-
+<header><strong>Amigo Admin</strong><nav class="admin-nav"><a href="index.html">Dashboard</a><a class="active" href="loans.html">Applications</a><a href="payments.html">Payments</a></nav><button class="logout" onclick="logout()">Log out</button></header>
 <div class="container">
-
-    <h1>Loan Applications</h1>
-
-    <div class="table-wrap">
-
-        <table>
-
-            <thead>
-
-                <tr>
-
-                    <th>ID</th>
-
-                    <th>Applicant</th>
-
-                    <th>Type</th>
-
-                    <th>Requested</th>
-
-                    <th>Pre-approved</th>
-
-                    <th>Payment</th>
-
-                    <th>Status</th>
-
-                    <th>Date</th>
-
-                </tr>
-
-            </thead>
-
-            <tbody id="loans">
-
-            </tbody>
-
-        </table>
-
-    </div>
-
+<h1>Loan Applications</h1>
+<div class="table-wrap"><table><thead><tr><th>ID</th><th>Applicant</th><th>Type</th><th>Requested</th><th>Term</th><th>Interest</th><th>Total</th><th>Payment</th><th>Status</th><th>Date</th><th></th></tr></thead><tbody id="loans"></tbody></table></div>
+<section id="detail" class="detail">
+<h2 id="detailTitle">Application</h2>
+<div class="detail-grid">
+<div class="kpi"><span>Applicant</span><strong id="dName">—</strong></div>
+<div class="kpi"><span>Requested</span><strong id="dAmount">—</strong></div>
+<div class="kpi"><span>Term</span><strong id="dTerm">—</strong></div>
+<div class="kpi"><span>Monthly interest</span><strong>4%</strong></div>
+<div class="kpi"><span>Total interest</span><strong id="dInterest">—</strong></div>
+<div class="kpi"><span>Total repayment</span><strong id="dTotal">—</strong></div>
+<div class="kpi"><span>Monthly income</span><strong id="dIncome">—</strong></div>
+<div class="kpi"><span>Payment</span><strong id="dPayment">—</strong></div>
 </div>
-
-
+<div class="decision">
+<strong>Decision</strong>
+<p id="decisionHelp" class="muted">Review the application before making a decision.</p>
+<label>Status<select id="decisionStatus"><option value="under_review">Under review</option><option value="approved">Approved</option><option value="rejected">Rejected</option></select></label>
+<label id="reasonWrap" style="display:none">Rejection reason<textarea id="rejectionReason" rows="3" placeholder="Explain why the application was rejected"></textarea></label>
+<div class="decision-actions"><button class="btn approve" onclick="saveDecision()">Save decision</button><button class="btn ghost" onclick="closeDetail()">Close</button></div>
+<div id="decisionMessage"></div>
+</div>
+</section>
+</div>
 <script>
-
-const token =
-    localStorage.getItem(
-        "amigoAdminToken"
-    );
-
-
-if (!token) {
-
-    window.location.href =
-        "login.html";
-
+const token=localStorage.getItem("amigoAdminToken"); if(!token) location.href="login.html";
+let selectedId=null;
+const money=n=>"₦"+Number(n||0).toLocaleString();
+const esc=v=>String(v??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#039;");
+function calc(loan){const amount=Number(loan.requested_amount||0);const term=Number(loan.loan_term||loan.term||1);const interest=amount*.04*term;return {term,interest,total:amount+interest}}
+async function loadLoans(){
+ const r=await fetch("/api/admin/loans",{headers:{Authorization:`Bearer ${token}`}});
+ if(r.status===401||r.status===403){localStorage.removeItem("amigoAdminToken");location.href="login.html";return}
+ const d=await r.json(); const tbody=document.getElementById("loans"); tbody.innerHTML="";
+ (d.applications||[]).forEach(loan=>{const c=calc(loan);const tr=document.createElement("tr");
+ tr.innerHTML=`<td>${loan.id}</td><td>${esc(loan.full_name)}<br><small>${esc(loan.email)}</small></td><td>${esc(loan.loan_type)}</td><td>${money(loan.requested_amount)}</td><td>${c.term} month${c.term===1?"":"s"}</td><td>${money(c.interest)}</td><td>${money(c.total)}</td><td>${esc(loan.payment_status)}</td><td><span class="status">${esc(loan.status)}</span></td><td>${new Date(loan.created_at).toLocaleDateString()}</td><td><button class="btn ghost" onclick="openDetail(${loan.id})">Review</button></td>`;
+ tbody.appendChild(tr);});
 }
-
-
-async function loadLoans() {
-
-    const response =
-        await fetch(
-            "/api/admin/loans",
-            {
-
-                headers: {
-
-                    Authorization:
-                        `Bearer ${token}`
-
-                }
-
-            }
-        );
-
-
-    if (
-        response.status === 401 ||
-        response.status === 403
-    ) {
-
-        localStorage.removeItem(
-            "amigoAdminToken"
-        );
-
-        window.location.href =
-            "login.html";
-
-        return;
-
-    }
-
-
-    const data =
-        await response.json();
-
-
-    const tbody =
-        document.getElementById(
-            "loans"
-        );
-
-
-    tbody.innerHTML = "";
-
-
-    for (
-        const loan of
-        data.applications
-    ) {
-
-        const row =
-            document.createElement(
-                "tr"
-            );
-
-
-        row.innerHTML = `
-
-            <td>${loan.id}</td>
-
-            <td>
-                ${escapeHtml(loan.full_name)}
-                <br>
-                <small>
-                    ${escapeHtml(loan.email)}
-                </small>
-            </td>
-
-            <td>
-                ${escapeHtml(loan.loan_type)}
-            </td>
-
-            <td>
-                ₦${Number(
-                    loan.requested_amount
-                ).toLocaleString()}
-            </td>
-
-            <td>
-                ₦${Number(
-                    loan.preapproved_amount
-                ).toLocaleString()}
-            </td>
-
-            <td>
-                ${escapeHtml(
-                    loan.payment_status
-                )}
-            </td>
-
-            <td>
-
-                <select
-                    onchange="
-                        updateStatus(
-                            ${loan.id},
-                            this.value
-                        )
-                    "
-                >
-
-                    ${statusOptions(
-                        loan.status
-                    )}
-
-                </select>
-
-            </td>
-
-            <td>
-                ${new Date(
-                    loan.created_at
-                ).toLocaleDateString()}
-            </td>
-
-        `;
-
-
-        tbody.appendChild(row);
-
-    }
-
+async function openDetail(id){
+ selectedId=id; const r=await fetch(`/api/admin/loans/${id}`,{headers:{Authorization:`Bearer ${token}`}}); const d=await r.json();
+ if(!r.ok){alert(d.error||"Unable to load application.");return}
+ const l=d.application,c=calc(l); document.getElementById("detail").classList.add("show");document.getElementById("detailTitle").textContent=`Application #AMIGO-${String(l.id).padStart(4,"0")}`;
+ document.getElementById("dName").textContent=l.full_name||"—";document.getElementById("dAmount").textContent=money(l.requested_amount);document.getElementById("dTerm").textContent=`${c.term} month${c.term===1?"":"s"}`;document.getElementById("dInterest").textContent=money(c.interest);document.getElementById("dTotal").textContent=money(c.total);document.getElementById("dIncome").textContent=money(l.monthly_income);document.getElementById("dPayment").textContent=l.payment_status||"—";document.getElementById("decisionStatus").value=l.status==="approved"||l.status==="rejected"?l.status:"under_review";document.getElementById("rejectionReason").value=l.rejection_reason||"";toggleReason();
+ document.getElementById("detail").scrollIntoView({behavior:"smooth"});
 }
-
-
-function statusOptions(current) {
-
-    const options = [
-
-        "draft",
-
-        "under_review",
-
-        "approved",
-
-        "rejected"
-
-    ];
-
-
-    return options.map(
-        status => `
-
-            <option
-                value="${status}"
-                ${status === current
-                    ? "selected"
-                    : ""}
-            >
-                ${status}
-            </option>
-
-        `
-    ).join("");
-
+function toggleReason(){document.getElementById("reasonWrap").style.display=document.getElementById("decisionStatus").value==="rejected"?"block":"none"}
+document.getElementById("decisionStatus").addEventListener("change",toggleReason);
+async function saveDecision(){
+ const status=document.getElementById("decisionStatus").value;const reason=document.getElementById("rejectionReason").value.trim();
+ if(status==="rejected"&&!reason){document.getElementById("decisionMessage").innerHTML='<p style="color:#b42318;font-weight:800">A rejection reason is required. Error code: AMIGO-ADM-REJECT-001</p>';return}
+ const r=await fetch(`/api/admin/loans/${selectedId}/status`,{method:"PATCH",headers:{"Content-Type":"application/json",Authorization:`Bearer ${token}`},body:JSON.stringify({status,rejection_reason:reason})});
+ const d=await r.json(); if(!r.ok){document.getElementById("decisionMessage").innerHTML=`<p style="color:#b42318;font-weight:800">${esc(d.error||"Unable to update application.")} Error code: ${esc(d.errorCode||"AMIGO-ADM-STATUS-001")}</p>`;return}
+ document.getElementById("decisionMessage").innerHTML=`<p style="color:#087a35;font-weight:800">Application updated successfully. Customer status is now <strong>${esc(status)}</strong>.</p>`;
+ await loadLoans();
+ await openDetail(selectedId);
 }
-
-
-async function updateStatus(
-    id,
-    status
-) {
-
-    const response =
-        await fetch(
-            `/api/admin/loans/${id}/status`,
-            {
-
-                method: "PATCH",
-
-                headers: {
-
-                    "Content-Type":
-                        "application/json",
-
-                    Authorization:
-                        `Bearer ${token}`
-
-                },
-
-                body:
-                    JSON.stringify({
-                        status
-                    })
-
-            }
-        );
-
-
-    if (
-        !response.ok
-    ) {
-
-        alert(
-            "Unable to update application."
-        );
-
-        return;
-
-    }
-
-
-    alert(
-        "Application status updated."
-    );
-
-}
-
-
-function escapeHtml(value) {
-
-    return String(value)
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;")
-        .replaceAll("'", "&#039;");
-
-}
-
-
+function closeDetail(){document.getElementById("detail").classList.remove("show")}
+function logout(){localStorage.removeItem("amigoAdminToken");location.href="login.html"}
 loadLoans();
-
 </script>
-
-</body>
-
-</html>
+</body></html>
